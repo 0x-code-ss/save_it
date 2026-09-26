@@ -1,0 +1,62 @@
+package com.phi.nance.di
+
+import com.phi.nance.data.datastore.PreferencesDataStore
+import com.phi.nance.data.repository.AccountRepositoryImpl
+import com.phi.nance.data.repository.FriendRepositoryImpl
+import com.phi.nance.data.repository.TransactionRepositoryImpl
+import com.phi.nance.domain.repository.AccountRepository
+import com.phi.nance.domain.repository.FriendRepository
+import com.phi.nance.domain.repository.TransactionRepository
+import com.phi.nance.domain.usecase.AddAccountUseCase
+import com.phi.nance.domain.usecase.AddFriendUseCase
+import com.phi.nance.domain.usecase.AddTransactionUseCase
+import com.phi.nance.domain.usecase.DeleteAccountUseCase
+import com.phi.nance.domain.usecase.DeleteTransactionUseCase
+import com.phi.nance.domain.usecase.GetAccountsUseCase
+import com.phi.nance.domain.usecase.GetFriendsUseCase
+import com.phi.nance.domain.usecase.GetTransactionsUseCase
+import com.phi.nance.domain.usecase.ParseQuickEntryUseCase
+import com.phi.nance.domain.usecase.SettleFriendDebtUseCase
+import com.phi.nance.domain.usecase.UpdateTransactionUseCase
+import com.geekhaven.saveit.ui.screens.add.AddTransactionViewModel
+import com.geekhaven.saveit.ui.screens.analytics.AnalyticsViewModel
+import com.geekhaven.saveit.ui.screens.boarding.BoardingViewModel
+import com.geekhaven.saveit.ui.screens.friends.FriendsViewModel
+import com.geekhaven.saveit.ui.screens.home.HomeViewModel
+import com.geekhaven.saveit.ui.screens.settings.SettingsViewModel
+import com.geekhaven.saveit.ui.screens.transactions.TransactionsViewModel
+import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.viewmodel.dsl.viewModel
+import org.koin.dsl.module
+
+val appModule = module {
+    // DataStore
+    single { PreferencesDataStore(androidContext()) }
+
+    // Repositories
+    single<TransactionRepository> { TransactionRepositoryImpl(get()) }
+    single<FriendRepository>      { FriendRepositoryImpl(get()) }
+    single<AccountRepository>     { AccountRepositoryImpl(get()) }
+
+    // Use cases
+    factory { ParseQuickEntryUseCase() }
+    factory { AddTransactionUseCase(get()) }
+    factory { DeleteTransactionUseCase(get()) }
+    factory { UpdateTransactionUseCase(get()) }
+    factory { GetTransactionsUseCase(get()) }
+    factory { AddFriendUseCase(get()) }
+    factory { GetFriendsUseCase(get()) }
+    factory { SettleFriendDebtUseCase(get()) }
+    factory { GetAccountsUseCase(get()) }
+    factory { AddAccountUseCase(get()) }
+    factory { DeleteAccountUseCase(get()) }
+
+    // ViewModels
+    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { TransactionsViewModel(get(), get(), get()) }
+    viewModel { AnalyticsViewModel(get(), get()) }
+    viewModel { SettingsViewModel(get()) }
+    viewModel { AddTransactionViewModel(get(), get(), get()) }
+    viewModel { FriendsViewModel(get(), get(), get()) }
+    viewModel { BoardingViewModel(get(), get()) }
+}
