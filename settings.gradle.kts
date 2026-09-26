@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SaveIt"
+rootProject.name = "PhiNance"
 include(":app")
  

@@ -6,15 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.geekhaven.saveit"
-    compileSdk {
-        version = release(37)
-    }
+    namespace = "com.phi.nance"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.geekhaven.saveit"
+        applicationId = "com.phi.nance"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
@@ -23,9 +21,11 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
