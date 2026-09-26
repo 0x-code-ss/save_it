@@ -187,7 +187,7 @@ fun HomeScreen(
                                 modifier = Modifier.graphicsLayer { alpha = dateAlpha }
                             )
                             Text(
-                                text  = "PhiNance",
+                                text  = "Save.it",
                                 style = MaterialTheme.typography.headlineLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 )

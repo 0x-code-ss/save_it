@@ -50,7 +50,7 @@
         -->
         <service
             android:name=".service.ExpenseNotificationService"
-            android:label="PhiNance Expense Detector"
+            android:label="Save.it Expense Detector"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

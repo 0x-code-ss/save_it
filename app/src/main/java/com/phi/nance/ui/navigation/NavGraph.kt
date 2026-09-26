@@ -278,7 +278,7 @@ private fun DetectedExpenseSheet(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    "Add to PhiNance?",
+                    "Add to Save.it?",
                     style      = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )

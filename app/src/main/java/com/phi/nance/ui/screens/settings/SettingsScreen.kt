@@ -231,7 +231,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = koinViewModel()) {
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "PhiNance v2.0",
+                    "Save.it v1.0",
                     style    = MaterialTheme.typography.labelSmall,
                     color    = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth()

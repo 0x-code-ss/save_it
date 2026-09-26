@@ -195,7 +195,7 @@ private fun IntroReveal(onComplete: () -> Unit) {
             Spacer(Modifier.height(28.dp))
 
             Text(
-                text       = "PhiNance",
+                text       = "Save.it",
                 style      = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color      = Color.White,
@@ -344,7 +344,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text       = "Welcome to\nPhiNance",
+            text       = "Welcome to\nSave.it",
             style      = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp),
             fontWeight = FontWeight.Bold,
             color      = Color.White,
@@ -565,7 +565,7 @@ private fun ReadyStep() {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text      = "PhiNance is ready.\nStart tracking your expenses.",
+            text      = "Save.it is ready.\nStart tracking your expenses.",
             style     = MaterialTheme.typography.bodyLarge,
             color     = Color.White.copy(0.60f),
             textAlign = TextAlign.Center
