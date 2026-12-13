@@ -28,3 +28,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | NITISH P | [@NITISH-027](https://github.com/NITISH-027) | Auto-detect recurring subscriptions from bank SMS and warn before each renewal |
 | Prashant S. Bisht | [@prashant2007-wq](https://github.com/prashant2007-wq) | Monthly budget tracking with category-wise spending limits and alerts when users approach their budget. |
 | Aditya | [@NotAditya01](https://github.com/NotAditya01) | Recurring expense detection from bank SMS and email alerts |
+| Akshan | [@akshan-14](https://github.com/akshan-14) | Offline receipt scanning with automatic expense entry |
