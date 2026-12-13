@@ -8,7 +8,7 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 
 ## Contributor List
 
-| Name | GitHub Username | Feature Suggestion |
-|---|---|---|
-| Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Smart expense tracking |
-
+| Name                      | GitHub Username                                      | Feature Suggestion                                                              |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Ronak Goyal (Mentor)      | [@ronakgoyal1](https://github.com/ronakgoyal1)       | Smart expense tracking                                                          |
+| Abhinav Kumar(IIT2026024) | [@kumarabhinav21](https://github.com/kumarabhinav21) | Budget limit: Sends a warning via SMS, whenever the user reaches the upper cap. |
