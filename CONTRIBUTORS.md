@@ -20,3 +20,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Sameer Gera | [@sameergera-pro](https://github.com/sameergera-pro) | AI-Powered Smart Categorization |
 | Abhinav Kumar(IIT2026024) | [@kumarabhinav21](https://github.com/kumarabhinav21) | Budget limit: Sends a warning via SMS, whenever the user reaches the upper cap. |
 | Aarav Shah                  | [@aarav471471](https://github.com/Aarav471471)|72-hour impulse-purchase cooldown vault|
+| Aditya | [@NotAditya01](https://github.com/NotAditya01) | Recurring expense detection from bank SMS and email alerts |
