@@ -19,5 +19,5 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Ankit Bhadra (Contributor) | [@epsilon-rbtcs](https://github.com/epsilon-rbtcs) | CSV/JSON/PDF Export & Backup |
 | Sameer Gera | [@sameergera-pro](https://github.com/sameergera-pro) | AI-Powered Smart Categorization |
 | Abhinav Kumar(IIT2026024) | [@kumarabhinav21](https://github.com/kumarabhinav21) | Budget limit: Sends a warning via SMS, whenever the user reaches the upper cap. |
-| Aman Kumar | [@aman13-oss](https://github.com/aman13-oss) | Adaptive daily budget that adjusts the remaining spending allowance based on previous expenses and monthly budget. |
 | Aarav Shah                  | [@aarav471471](https://github.com/Aarav471471)|72-hour impulse-purchase cooldown vault|
+| Aman Kumar | [@aman13-oss](https://github.com/aman13-oss) | Adaptive daily budget that adjusts the remaining spending allowance based on previous expenses and monthly budget. |
