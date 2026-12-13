@@ -48,7 +48,8 @@ data class HomeUiState(
     val quickEntryError: String?    = null,
     val quickEntryAccountId: Long   = 0L,
     val snackbarMessage: String?    = null,
-    val capWarning: String?         = null
+    val capWarning: String?         = null,
+    val isLoading: Boolean          = true
 )
 
 class HomeViewModel(
@@ -172,7 +173,8 @@ class HomeViewModel(
             quickEntryError     = quickError,
             quickEntryAccountId = quickEntryAccountId,
             snackbarMessage     = snackbar,
-            capWarning         = capWarning
+            capWarning         = capWarning,
+            isLoading          = false
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())
 
