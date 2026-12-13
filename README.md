@@ -84,7 +84,7 @@ During OpenCode'26, we aim to introduce the following features and improvements:
 5. Configure an Android emulator or connect a physical device.
 6. Build and run the application.
 
-Detailed installation instructions and troubleshooting documentation will be added during OpenCode'26.
+For detailed setup instructions, prerequisites, build steps, and troubleshooting, see the **[Installation Guide](Installation.md)**.
 
 ## Project Architecture
 
