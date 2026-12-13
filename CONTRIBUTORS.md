@@ -14,3 +14,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Naitik Yadav | [@buu789](https://github.com/buu789) | Savings goal tracker with estimated time to purchase |
 | Garv Arora (Contributor) | [@Suddokusnake](https://github.com/Suddokusnake) | Voice to Text Quick entry|
 | AKSHAT DUBEY (CONTRIBUTOR) | [@dubeyakshat2511-beep](https://github.com/dubeyakshat2511-beep) | Natural Language Recurring & Split Parser |
+| Vansh Dokania (Contributor) | [@Vansh864](https://github.com/Vansh864) | Mark unnecessary expenses as a reminder to avoid them next time |
