@@ -17,4 +17,3 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Vansh Dokania (Contributor) | [@Vansh864](https://github.com/Vansh864) | Mark unnecessary expenses as a reminder to avoid them next time |
 | Ankit Bhadra (Contributor) | [@epsilon-rbtcs](https://github.com/epsilon-rbtcs) | CSV/JSON/PDF Export & Backup |
 | Sameer Gera | [@sameergera-pro](https://github.com/sameergera-pro) | AI-Powered Smart Categorization |
-| Vansh Dokania (Contributor) | [@Vansh864](https://github.com/Vansh864) | Mark unnecessary expenses as a reminder to avoid them next time |
