@@ -24,3 +24,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Rajeev Kumawat (Contributor) | [@rajeev-k47](https://github.com/rajeev-k47) | Monthly and category-wise budgets with progress bars and overspend alerts |
 | Adarsh Yadav (Contributor)| [@novaris08](https://github.com/novaris08) | Encrypted backup and restore of expense data
 | Jatin | [@thenix09](https://github.com/thenix09) | AI-powered spending prediction based on past expense patterns |
+| Abhishek Tripathi | [@astinel-prime](https://github.com/astinel-prime) | Option to use the application in various local and foriegn languages as well |
