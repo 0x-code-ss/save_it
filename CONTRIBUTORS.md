@@ -8,14 +8,15 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 
 ## Contributor List
 
-| Name                        | GitHub Username                               | Feature Suggestion |
-|-----------------------------|-----------------------------------------------|---|
-| Ronak Goyal (Mentor)        | [@ronakgoyal1](https://github.com/ronakgoyal1) | Smart expense tracking |
-| Vedansh Saxena              | [@vedanshsaxena23](https://github.com/vedanshsaxena23) | QR Based Recipt Import |
-| Naitik Yadav                | [@buu789](https://github.com/buu789)          | Savings goal tracker with estimated time to purchase |
-| Garv Arora (Contributor)    | [@Suddokusnake](https://github.com/Suddokusnake) | Voice to Text Quick entry|
-| AKSHAT DUBEY (CONTRIBUTOR)  | [@dubeyakshat2511-beep](https://github.com/dubeyakshat2511-beep) | Natural Language Recurring & Split Parser |
-| Vansh Dokania (Contributor) | [@Vansh864](https://github.com/Vansh864)      | Mark unnecessary expenses as a reminder to avoid them next time |
-| Ankit Bhadra (Contributor)  | [@epsilon-rbtcs](https://github.com/epsilon-rbtcs) | CSV/JSON/PDF Export & Backup |
-| Sameer Gera                 | [@sameergera-pro](https://github.com/sameergera-pro) | AI-Powered Smart Categorization |
-| Aarav Shah                  | [@aarav471471](https://github.com/Aarav471471)| optional 7-day auto-expiry |
+| Name | GitHub Username | Feature Suggestion |
+|---|---|---|
+| Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Smart expense tracking |
+| Vedansh Saxena | [@vedanshsaxena23](https://github.com/vedanshsaxena23) | QR Based Recipt Import |
+| Naitik Yadav | [@buu789](https://github.com/buu789) | Savings goal tracker with estimated time to purchase |
+| Garv Arora (Contributor) | [@Suddokusnake](https://github.com/Suddokusnake) | Voice to Text Quick entry|
+| AKSHAT DUBEY (CONTRIBUTOR) | [@dubeyakshat2511-beep](https://github.com/dubeyakshat2511-beep) | Natural Language Recurring & Split Parser |
+| Vansh Dokania (Contributor) | [@Vansh864](https://github.com/Vansh864) | Mark unnecessary expenses as a reminder to avoid them next time |
+| Ankit Bhadra (Contributor) | [@epsilon-rbtcs](https://github.com/epsilon-rbtcs) | CSV/JSON/PDF Export & Backup |
+| Sameer Gera | [@sameergera-pro](https://github.com/sameergera-pro) | AI-Powered Smart Categorization |
+| Abhinav Kumar(IIT2026024) | [@kumarabhinav21](https://github.com/kumarabhinav21) | Budget limit: Sends a warning via SMS, whenever the user reaches the upper cap. |
+| Aarav Shah                  | [@aarav471471](https://github.com/Aarav471471)|72-hour impulse-purchase cooldown vault|
