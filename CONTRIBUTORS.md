@@ -25,3 +25,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Adarsh Yadav (Contributor)| [@novaris08](https://github.com/novaris08) | Encrypted backup and restore of expense data
 | Jatin | [@thenix09](https://github.com/thenix09) | AI-powered spending prediction based on past expense patterns |
 | NITISH P | [@NITISH-027](https://github.com/NITISH-027) | Auto-detect recurring subscriptions from bank SMS and warn before each renewal |
+| Prashant S. Bisht | [@prashant2007-wq](https://github.com/prashant2007-wq) | Monthly budget tracking with category-wise spending limits and alerts when users approach their budget. |
