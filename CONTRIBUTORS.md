@@ -25,3 +25,8 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Adarsh Yadav (Contributor)| [@novaris08](https://github.com/novaris08) | Encrypted backup and restore of expense data
 | Jatin | [@thenix09](https://github.com/thenix09) | AI-powered spending prediction based on past expense patterns |
 | Tejasv | [@tejasv01](https://github.com/tejasv01) | Multi-currency travel mode with live exchange rates and per-trip budget isolation |
+| Abhishek Tripathi | [@astinel-prime](https://github.com/astinel-prime) | Option to use the application in various local and foriegn languages as well |
+| NITISH P | [@NITISH-027](https://github.com/NITISH-027) | Auto-detect recurring subscriptions from bank SMS and warn before each renewal |
+| Prashant S. Bisht | [@prashant2007-wq](https://github.com/prashant2007-wq) | Monthly budget tracking with category-wise spending limits and alerts when users approach their budget. |
+| Aditya | [@NotAditya01](https://github.com/NotAditya01) | Recurring expense detection from bank SMS and email alerts |
+| Akshan | [@akshan-14](https://github.com/akshan-14) | Offline receipt scanning with automatic expense entry |
