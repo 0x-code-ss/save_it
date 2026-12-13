@@ -11,4 +11,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Name | GitHub Username | Feature Suggestion |
 |---|---|---|
 | Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Smart expense tracking |
-
+| Naitik Yadav | [@buu789](https://github.com/buu789) | Savings goal tracker with estimated time to purchase |
