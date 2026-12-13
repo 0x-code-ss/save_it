@@ -11,6 +11,7 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Name | GitHub Username | Feature Suggestion |
 |---|---|---|
 | Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Smart expense tracking |
+| Vedansh Saxena | [@vedanshsaxena23](https://github.com/vedanshsaxena23) | QR Based Recipt Import |
 | Naitik Yadav | [@buu789](https://github.com/buu789) | Savings goal tracker with estimated time to purchase |
 | Garv Arora (Contributor) | [@Suddokusnake](https://github.com/Suddokusnake) | Voice to Text Quick entry|
 | AKSHAT DUBEY (CONTRIBUTOR) | [@dubeyakshat2511-beep](https://github.com/dubeyakshat2511-beep) | Natural Language Recurring & Split Parser |
