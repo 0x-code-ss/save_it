@@ -1,126 +1,201 @@
-# save_it — Architecture & Development Reference
+# save_it
+
+**Track smarter. Spend better. Save more.**
+
+save_it is an open-source Android personal finance application designed to make expense tracking fast, intuitive, and effortless.
+
+Built with Kotlin and Jetpack Compose, the application aims to simplify everyday money management without overwhelming users with complicated interfaces.
+
+Developed as part of **OpenCode'26 | GeekHaven, IIIT Allahabad**.
+
+---
 
 ## Overview
-PhiNance is a minimal, fast Android expense tracker built with Kotlin + Jetpack Compose.
-Primary UX goal: frictionless expense capture — type `120 pizza #food` and it's logged.
 
----
+Managing personal finances shouldn't feel like a tedious task. save_it focuses on frictionless expense tracking, allowing users to record transactions with a simple text input.
+
+For example:
+
+`120 pizza #food`
+
+The application identifies the amount, transaction description, and category through its quick-entry parser.
+
+Our vision is to evolve save_it into a comprehensive, intelligent and privacy-conscious personal finance application.
+
+## Current Features
+
+- **Quick Expense Entry:** Record expenses using simple text commands.
+- **Transaction Management:** Add, view and delete income and expense records.
+- **Expense Categories:** Organize transactions into meaningful categories.
+- **Home Dashboard:** View financial summaries and recent transactions.
+- **Calendar View:** Explore daily transactions through an interactive calendar.
+- **Expense Analytics:** Visualize spending across different categories.
+- **Theme Customization:** Light, dark and system-based themes.
+- **Currency Preferences:** Customize your preferred currency.
+- **Local Storage:** Store financial data locally using Room Database.
+
+## Project Roadmap
+
+During OpenCode'26, we aim to introduce the following features and improvements:
+
+- [ ] Modern and intuitive UI/UX
+- [ ] Transaction editing, searching and filtering
+- [ ] Monthly and category-wise budgeting
+- [ ] Advanced spending analytics
+- [ ] Savings goals and progress tracking
+- [ ] Recurring expense management
+- [ ] SMS-based transaction detection
+- [ ] AI-assisted expense categorization
+- [ ] Expense splitting and settlement management
+- [ ] Android home-screen widgets
+- [ ] Automated testing and CI
+- [ ] Improved accessibility and performance
 
 ## Tech Stack
+
 | Layer | Technology |
 |---|---|
-| UI | Jetpack Compose + Material3 |
-| State | ViewModel + StateFlow + `collectAsStateWithLifecycle` |
-| Navigation | Compose Navigation 2.8 (typed routes with `@Serializable`) |
-| DI | Koin 4.x (`koinViewModel()` in composables) |
-| DB | Room (KSP-generated) |
-| Prefs | DataStore Preferences |
-| Architecture | MVVM + Clean Architecture (UI / Domain / Data) |
+| Language | Kotlin |
+| User Interface | Jetpack Compose + Material 3 |
+| Architecture | MVVM + Clean Architecture |
+| State Management | ViewModel + StateFlow |
+| Navigation | Compose Navigation 2.8 |
+| Dependency Injection | Koin 4.x |
+| Local Database | Room + KSP |
+| Preferences | DataStore Preferences |
+| Build System | Gradle Kotlin DSL |
 
----
+## Getting Started
 
-## Folder Structure
+### Prerequisites
+
+- Android Studio
+- Android SDK
+- Compatible JDK
+- Git
+- Android emulator or physical Android device
+
+### Installation
+
+1. Fork this repository.
+2. Clone your fork to your local machine.
+3. Open the project in Android Studio.
+4. Allow Gradle to synchronize and download the required dependencies.
+5. Configure an Android emulator or connect a physical device.
+6. Build and run the application.
+
+Detailed installation instructions and troubleshooting documentation will be added during OpenCode'26.
+
+## Project Architecture
+
+save_it follows MVVM and Clean Architecture principles, separating the application into three major layers.
+
+- **UI Layer:** Handles screens, user interactions, navigation and UI state.
+- **Domain Layer:** Contains business logic, domain models, repository interfaces and use cases.
+- **Data Layer:** Handles database operations, repository implementations and user preferences.
+
+Dependency injection is managed using Koin, while reactive state management is implemented through Kotlin StateFlow.
+
+## Project Structure
+
 ```
 app/src/main/java/com/phi/nance/
-├── PhiNanceApp.kt             # Application class — Koin init
-├── MainActivity.kt            # Single activity — NavGraph host
+├── PhiNanceApp.kt
+├── MainActivity.kt
 ├── domain/
 │   ├── model/
-│   │   ├── Transaction.kt     # Core domain model + TransactionType enum
-│   │   └── Category.kt        # Category enum (FOOD, TRANSPORT, etc.)
 │   ├── repository/
-│   │   └── TransactionRepository.kt   # Interface
 │   └── usecase/
-│       ├── ParseQuickEntryUseCase.kt  # Regex parser for "120 pizza #food"
-│       ├── AddTransactionUseCase.kt
-│       ├── DeleteTransactionUseCase.kt
-│       └── GetTransactionsUseCase.kt
 ├── data/
 │   ├── local/
-│   │   ├── entity/TransactionEntity.kt  # Room entity + toDomain/fromDomain
-│   │   ├── dao/TransactionDao.kt
+│   │   ├── entity/
+│   │   ├── dao/
 │   │   └── AppDatabase.kt
 │   ├── datastore/
-│   │   ├── UserPreferences.kt           # Data class + ThemeMode + AccentColor enums
-│   │   └── PreferencesDataStore.kt      # DataStore wrapper (Flow-based)
 │   └── repository/
-│       └── TransactionRepositoryImpl.kt
 ├── di/
-│   ├── AppModule.kt        # Use cases, ViewModels, DataStore, Repository
-│   └── DatabaseModule.kt   # Room + DAO
+│   ├── AppModule.kt
+│   └── DatabaseModule.kt
 └── ui/
     ├── theme/
-    │   ├── Color.kt         # Brand palette: PrimaryBlue=#1977D2, LightBlue90=#BBDEFB
-    │   ├── Theme.kt         # Light/Dark color schemes (no dynamic color)
-    │   └── Type.kt
     ├── navigation/
-    │   ├── Screen.kt        # Sealed @Serializable routes + BottomNavItem
-    │   └── NavGraph.kt      # Scaffold with NavHost + BottomNavBar
     ├── components/
-    │   ├── BottomNavBar.kt
-    │   ├── TransactionItem.kt   # Row with emoji, title, amount
-    │   ├── QuickEntryBar.kt     # Single-line TextField with Send action
-    │   ├── CategoryChip.kt      # LazyRow of FilterChips
-    │   └── SummaryCard.kt       # Gradient card (primary→lightBlue)
     └── screens/
-        ├── home/            # HomeScreen + HomeViewModel
-        ├── transactions/    # TransactionsScreen + TransactionsViewModel (List + Calendar tabs)
-        ├── analytics/       # AnalyticsScreen + AnalyticsViewModel (period picker + category bars)
-        ├── settings/        # SettingsScreen + SettingsViewModel (currency, theme, accent)
-        └── add/             # AddTransactionScreen + AddTransactionViewModel
+        ├── home/
+        ├── transactions/
+        ├── analytics/
+        ├── settings/
+        └── add/
 ```
 
----
+## Technical Design
 
-## Key Design Decisions
+### Quick Entry Parser
 
-### Quick Entry Parser (`ParseQuickEntryUseCase`)
-Regex: `^(-?\d+(?:\.\d+)?)\s+(.+?)(?:\s+#(\w+))?$`
-- Token 1: amount (negative = income)
-- Token 2: title
-- Token 3 (optional, prefixed `#`): category slug matched to `Category` enum
-- If no `#category`, defaults to `Category.OTHER`
-- If category is `INCOME` or amount is negative → `TransactionType.INCOME`
+The quick-entry parser processes an amount, transaction description and optional category.
+
+Examples:
+
+| Input | Transaction |
+|---|---|
+| `120 pizza #food` | Food expense |
+| `250 cab #transport` | Transport expense |
+| `500 shopping` | Uncategorized expense |
+| `-1000 salary #income` | Income |
+
+Transactions without a specified category default to `Category.OTHER`.
 
 ### Navigation
-Uses Navigation 2.8 typed routes. All screens are `@Serializable` data objects/classes.
-`AddTransaction` screen accepts optional `transactionId: Long` for future edit support.
 
-### Calendar View
-- Month grid rendered with pure Compose (no external calendar lib)
-- Days with transactions show a small blue dot below the day number
-- Tap a day to expand the transaction list + hourly breakdown for that day
+The application uses typed navigation routes with Kotlin serialization and Compose Navigation.
 
-### Analytics Chart
-Category breakdown uses simple horizontal bar charts drawn with `Box` composables (no Canvas/chart library dependency). Each bar's width is proportional to `total / maxTotal`.
+### State Management
 
-### Theme
-- No dynamic color (Material You) — consistent brand palette
-- `PhiNanceTheme` accepts `darkTheme: Boolean` driven by DataStore preference
-- `ThemeMode.SYSTEM` → `isSystemInDarkTheme()`
+Screens observe UI state using `StateFlow` and `collectAsStateWithLifecycle()`. ViewModels manage business interactions and combine reactive data streams.
 
-### State Pattern
-All screens collect `StateFlow<UiState>` with `collectAsStateWithLifecycle()`.
-`combine()` is used in ViewModels to merge multiple flows into a single UI state.
+### Database and Preferences
 
----
+Room Database manages transaction persistence, while DataStore handles currency, theme and accent color preferences.
 
-## Database
-- Single `transactions` table, Room v2.7, KSP annotation processor
-- No migrations defined (v1 only) — add `fallbackToDestructiveMigration()` if schema changes during dev
+Database schema changes must preserve existing user data through appropriate migrations.
 
-## Preferences (DataStore)
-Keys: `currency` (String), `theme_mode` (String), `accent_color` (String)
-All reads are `Flow`-based; writes are `suspend` functions.
+## Contributing
 
----
+Contributions are welcome from developers of all experience levels.
 
-## Adding a New Feature Checklist
-1. Add domain model changes to `domain/model/`
-2. Update `TransactionRepository` interface if new queries needed
-3. Add DAO method + update `TransactionRepositoryImpl`
-4. Write use case in `domain/usecase/`
-5. Add use case to `AppModule.kt`
-6. Update/create ViewModel with new state
-7. Update `AppModule.kt` ViewModel definition
-8. Build UI composable, wire to ViewModel via `koinViewModel()`
+Whether you're new to Android development or experienced with Kotlin and Jetpack Compose, there are opportunities to contribute through documentation, UI/UX, testing, bug fixes and feature development.
+
+### Contribution Workflow
+
+1. Fork the repository.
+2. Explore the available GitHub issues.
+3. Read the issue description and acceptance criteria.
+4. Follow the assignment rules for the respective issue.
+5. Create a separate branch for your contribution.
+6. Implement and test your changes.
+7. Submit a pull request using the official PR template.
+8. Address any feedback provided during the review.
+
+### Development Guidelines
+
+- Follow the existing MVVM and Clean Architecture structure.
+- Write clean, readable and maintainable code.
+- Use reusable Compose components wherever possible.
+- Avoid unnecessary dependencies.
+- Test your changes before submitting a pull request.
+- Do not commit API keys, credentials or personal financial information.
+- Keep pull requests focused on the assigned issue.
+
+## OpenCode'26
+
+save_it is a participating project in **OpenCode'26**, organized by GeekHaven, IIIT Allahabad.
+
+Issues will be released throughout the event with different difficulty levels and point allocations.
+
+Participants must follow the official OpenCode contribution, assignment and pull request guidelines. All issue announcements and project-related discussions will take place in the respective Discord channel.
+
+## Acknowledgements
+
+Thanks to GeekHaven, the OpenCode organizing team, and all contributors helping build save_it.
+
+**Happy contributing!**
