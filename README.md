@@ -1,4 +1,4 @@
-# PhiNance — Architecture & Development Reference
+# save_it — Architecture & Development Reference
 
 ## Overview
 PhiNance is a minimal, fast Android expense tracker built with Kotlin + Jetpack Compose.
