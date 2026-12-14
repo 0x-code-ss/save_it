@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,11 +31,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,16 +65,17 @@ import java.util.Locale
 fun TransactionsScreen(
     viewModel: TransactionsViewModel = koinViewModel()
 ) {
-    val uiState       by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    var pendingTransaction by remember { mutableStateOf<Transaction?>(null) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar   = {
+        topBar = {
             MediumTopAppBar(
-                title  = { Text("Transactions", fontWeight = FontWeight.Bold) },
+                title = { Text("Transactions", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.mediumTopAppBarColors(
-                    containerColor         = MaterialTheme.colorScheme.background,
+                    containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
                 scrollBehavior = scrollBehavior
@@ -79,26 +89,61 @@ fun TransactionsScreen(
             PrimaryTabRow(selectedTabIndex = uiState.selectedTab.ordinal) {
                 Tab(
                     selected = uiState.selectedTab == TransactionsTab.LIST,
-                    onClick  = { viewModel.selectTab(TransactionsTab.LIST) },
-                    text     = { Text("List") }
+                    onClick = { viewModel.selectTab(TransactionsTab.LIST) },
+                    text = { Text("List") }
                 )
                 Tab(
                     selected = uiState.selectedTab == TransactionsTab.CALENDAR,
-                    onClick  = { viewModel.selectTab(TransactionsTab.CALENDAR) },
-                    text     = { Text("Calendar") }
+                    onClick = { viewModel.selectTab(TransactionsTab.CALENDAR) },
+                    text = { Text("Calendar") }
                 )
             }
 
             when (uiState.selectedTab) {
-                TransactionsTab.LIST     -> ListTab(uiState)
-                TransactionsTab.CALENDAR -> CalendarTab(uiState, viewModel)
+                TransactionsTab.LIST -> ListTab(
+                    uiState = uiState,
+                    onDeleteClick = { pendingTransaction = it }
+                )
+                TransactionsTab.CALENDAR -> CalendarTab(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    onDeleteClick = { pendingTransaction = it }
+                )
             }
         }
+    }
+
+    if (pendingTransaction != null) {
+        AlertDialog(
+            onDismissRequest = { pendingTransaction = null },
+            title = { Text("Delete Transaction") },
+            text = {
+                Text("Are you sure you want to delete \"${pendingTransaction?.title}\"? This cannot be undone.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingTransaction?.let { viewModel.deleteTransaction(it) }
+                        pendingTransaction = null
+                    }
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingTransaction = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
 @Composable
-private fun ListTab(uiState: TransactionsUiState) {
+private fun ListTab(
+    uiState: TransactionsUiState,
+    onDeleteClick: (Transaction) -> Unit
+) {
     if (uiState.groupedByDate.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("No transactions yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -107,22 +152,26 @@ private fun ListTab(uiState: TransactionsUiState) {
     }
 
     LazyColumn(
-        modifier       = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 120.dp)
     ) {
         uiState.groupedByDate.forEach { (date, txs) ->
             item {
                 Text(
-                    text     = date,
-                    style    = MaterialTheme.typography.labelLarge,
-                    color    = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = date,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
             items(txs, key = { it.id }) { tx ->
-                TransactionItem(tx, uiState.currency)
+                SwipeableTransactionItem(
+                    transaction = tx,
+                    currency = uiState.currency,
+                    onDeleteClick = onDeleteClick
+                )
                 HorizontalDivider(
-                    color    = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -133,7 +182,8 @@ private fun ListTab(uiState: TransactionsUiState) {
 @Composable
 private fun CalendarTab(
     uiState: TransactionsUiState,
-    viewModel: TransactionsViewModel
+    viewModel: TransactionsViewModel,
+    onDeleteClick: (Transaction) -> Unit
 ) {
     val daysWithTx = viewModel.getDaysWithTransactions(
         uiState.selectedCalendarYear,
@@ -142,18 +192,18 @@ private fun CalendarTab(
     )
 
     LazyColumn(
-        modifier       = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 120.dp)
     ) {
         item {
             MonthCalendar(
-                year                 = uiState.selectedCalendarYear,
-                month                = uiState.selectedCalendarMonth,
-                selectedDay          = uiState.selectedDay,
+                year = uiState.selectedCalendarYear,
+                month = uiState.selectedCalendarMonth,
+                selectedDay = uiState.selectedDay,
                 daysWithTransactions = daysWithTx,
-                onPrevMonth          = viewModel::previousMonth,
-                onNextMonth          = viewModel::nextMonth,
-                onDayClick           = viewModel::selectDay
+                onPrevMonth = viewModel::previousMonth,
+                onNextMonth = viewModel::nextMonth,
+                onDayClick = viewModel::selectDay
             )
         }
 
@@ -167,9 +217,9 @@ private fun CalendarTab(
                             }.time
                         )
                     }",
-                    style      = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    modifier   = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
 
@@ -178,14 +228,18 @@ private fun CalendarTab(
                     Text(
                         "No transactions",
                         modifier = Modifier.padding(16.dp),
-                        color    = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
                 items(uiState.dayTransactions, key = { it.id }) { tx ->
-                    TransactionItem(tx, uiState.currency)
+                    SwipeableTransactionItem(
+                        transaction = tx,
+                        currency = uiState.currency,
+                        onDeleteClick = onDeleteClick
+                    )
                     HorizontalDivider(
-                        color    = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
@@ -193,7 +247,7 @@ private fun CalendarTab(
                 item {
                     HourlyBreakdown(
                         hourlyMap = viewModel.getHourlyBreakdown(uiState.dayTransactions),
-                        currency  = uiState.currency
+                        currency = uiState.currency
                     )
                 }
             }
@@ -216,25 +270,25 @@ private fun MonthCalendar(
         set(Calendar.MONTH, month)
         set(Calendar.DAY_OF_MONTH, 1)
     }
-    val monthName      = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(cal.time)
+    val monthName = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(cal.time)
     val firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
-    val daysInMonth    = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val today          = Calendar.getInstance()
+    val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+    val today = Calendar.getInstance()
     val isCurrentMonth = today.get(Calendar.YEAR) == year && today.get(Calendar.MONTH) == month
-    val todayDay       = today.get(Calendar.DAY_OF_MONTH)
+    val todayDay = today.get(Calendar.DAY_OF_MONTH)
 
     Column(modifier = Modifier.padding(16.dp)) {
         Row(
-            modifier              = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment     = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onPrevMonth) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, "Previous month")
             }
             Text(
                 monthName,
-                style      = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             IconButton(onClick = onNextMonth) {
@@ -245,11 +299,11 @@ private fun MonthCalendar(
         Row(modifier = Modifier.fillMaxWidth()) {
             listOf("S", "M", "T", "W", "T", "F", "S").forEach { day ->
                 Text(
-                    text      = day,
-                    modifier  = Modifier.weight(1f),
+                    text = day,
+                    modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
-                    style     = MaterialTheme.typography.labelSmall,
-                    color     = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -257,19 +311,19 @@ private fun MonthCalendar(
         Spacer(Modifier.height(4.dp))
 
         val totalCells = firstDayOfWeek + daysInMonth
-        val rows       = (totalCells + 6) / 7
+        val rows = (totalCells + 6) / 7
 
         for (row in 0 until rows) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 for (col in 0..6) {
                     val cellIndex = row * 7 + col
-                    val day       = cellIndex - firstDayOfWeek + 1
+                    val day = cellIndex - firstDayOfWeek + 1
                     if (day < 1 || day > daysInMonth) {
                         Box(modifier = Modifier.weight(1f).aspectRatio(1f))
                     } else {
                         val isSelected = day == selectedDay
-                        val isToday    = isCurrentMonth && day == todayDay
-                        val hasTx      = day in daysWithTransactions
+                        val isToday = isCurrentMonth && day == todayDay
+                        val hasTx = day in daysWithTransactions
 
                         Box(
                             modifier = Modifier
@@ -280,8 +334,8 @@ private fun MonthCalendar(
                                 .background(
                                     when {
                                         isSelected -> MaterialTheme.colorScheme.primary
-                                        isToday    -> MaterialTheme.colorScheme.primaryContainer
-                                        else       -> Color.Transparent
+                                        isToday -> MaterialTheme.colorScheme.primaryContainer
+                                        else -> Color.Transparent
                                     }
                                 )
                                 .clickable { onDayClick(day) },
@@ -289,12 +343,12 @@ private fun MonthCalendar(
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text       = day.toString(),
-                                    style      = MaterialTheme.typography.bodySmall,
-                                    color      = when {
+                                    text = day.toString(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = when {
                                         isSelected -> MaterialTheme.colorScheme.onPrimary
-                                        isToday    -> MaterialTheme.colorScheme.onPrimaryContainer
-                                        else       -> MaterialTheme.colorScheme.onSurface
+                                        isToday -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        else -> MaterialTheme.colorScheme.onSurface
                                     },
                                     fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
@@ -326,12 +380,12 @@ private fun HourlyBreakdown(
     if (hourlyMap.isEmpty()) return
 
     Column(
-        modifier            = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             "Hourly Breakdown",
-            style      = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold
         )
         hourlyMap.entries.sortedBy { it.key }.forEach { (hour, txs) ->
@@ -355,5 +409,54 @@ private fun HourlyBreakdown(
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwipeableTransactionItem(
+    transaction: Transaction,
+    currency: String,
+    onDeleteClick: (Transaction) -> Unit
+) {
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                onDeleteClick(transaction)
+            }
+            false
+        }
+    )
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        backgroundContent = {
+            val isSwipedLeft = dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        if (isSwipedLeft) Color(0xFFB71C1C)
+                        else Color(0xFFEF9A9A).copy(alpha = 0.55f)
+                    ),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete",
+                    tint = Color.White,
+                    modifier = Modifier.padding(end = 20.dp)
+                )
+            }
+        }
+    ) {
+        TransactionItem(
+            transaction = transaction,
+            currency = currency,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
     }
 }

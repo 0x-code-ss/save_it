@@ -32,4 +32,8 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Akshan | [@akshan-14](https://github.com/akshan-14) | Offline receipt scanning with automatic expense entry |
 | Yug Singh | [@yugkartik007](https://github.com/yugkartik007) | Weekly spending insights notification every Sunday |
 | Sanjai Gopal (Contributor) | [@Sanjai-Gopal](https://github.com/Sanjai-Gopal) | Smart recurring-expense anomaly detection and monthly savings forecast |
+| Jaynil Baman | [@bamanjaynil](https://github.com/bamanjaynil) | Local-first encrypted budget export and monthly spending breakdown |
+| Lalit Kumar Singh | [@lalit71718-bit](https://github.com/lalit71718-bit) | Home screen widget to add an expense in one line, like `120 pizza #food` |
+| Pravin (Contributor) | [@PRAVIN-952006](https://github.com/PRAVIN-952006) | Automatic CSV/PDF bank statement importer with customizable category rules |
+| Utkarsh Kumar | [@UtkarshCodecom](https://github.com/UtkarshCodecom) | A personal "savings bank": when I overspend I take a loan from my own savings and repay it, so it feels like a real loan and my savings keep growing. |
 | Lakshmi Pranay Tej Ravulakol | [@Pranay207](https://github.com/Pranay207) | Undo recent transaction deletion with a short recovery window. |
