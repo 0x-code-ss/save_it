@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phi.nance.R
 import com.phi.nance.domain.model.Account
+import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.QuickEntryBar
 import com.phi.nance.ui.components.SummaryCard
 import com.phi.nance.ui.components.TransactionItem
@@ -243,38 +244,11 @@ fun HomeScreen(
                 }
 
                 // Transactions grouped by date
-                if (uiState.transactionsByDate.isEmpty()) {
+                if (!uiState.isLoading && uiState.transactionsByDate.isEmpty()) {
                     item {
-                        Box(
-                            modifier         = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                                .height(240.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    modifier = Modifier.size(120.dp),
-                                    painter = painterResource(R.drawable.transactions),
-                                    tint = PhiBlue,
-                                    contentDescription = null
-                                )
-                                Spacer(Modifier.height(16.dp))
-                                Text(
-                                    "No Transactions",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    "Type your spend/deposit at the bottom",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                        EmptyTransactionsState()
                     }
-                } else {
+                } else if (!uiState.isLoading) {
                     item { Spacer(Modifier.height(16.dp)) }
                     uiState.transactionsByDate.forEach { (dateLabel, transactions) ->
                         item(key = "header_$dateLabel") {
