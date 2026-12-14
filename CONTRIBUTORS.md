@@ -38,3 +38,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Utkarsh Kumar | [@UtkarshCodecom](https://github.com/UtkarshCodecom) | A personal "savings bank": when I overspend I take a loan from my own savings and repay it, so it feels like a real loan and my savings keep growing. |
 | Anshul Bhargava (Contributor) | [@anshulbhargaav2608-maker](https://github.com/anshulbhargava2608-maker) | I'd like to see receipt scanning with on-device OCR: point the camera at a bill, and save_it fills in the amount, merchant, date, and a suggested category automatically. |
 | Yuvraj | [@YuvrajGotra](https://github.com/YuvrajGotra) | If I enter `40 chai #food` twice in a minute, show me the first entry and let me undo the second one or keep both. |
+| Lakshita Kumari | [@kumarilakshita](https://github.com/kumarilakshita) | A smart savings tracker that automatically rounds up every purchase and saves the spare change towards my goal. |
