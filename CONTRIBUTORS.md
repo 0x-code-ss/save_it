@@ -31,3 +31,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Aditya | [@NotAditya01](https://github.com/NotAditya01) | Recurring expense detection from bank SMS and email alerts |
 | Akshan | [@akshan-14](https://github.com/akshan-14) | Offline receipt scanning with automatic expense entry |
 | Yug Singh | [@yugkartik007](https://github.com/yugkartik007) | Weekly spending insights notification every Sunday |
+| Sanjai Gopal (Contributor) | [@Sanjai-Gopal](https://github.com/Sanjai-Gopal) | Smart recurring-expense anomaly detection and monthly savings forecast |
