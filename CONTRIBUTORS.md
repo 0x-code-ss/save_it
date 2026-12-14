@@ -34,3 +34,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Sanjai Gopal (Contributor) | [@Sanjai-Gopal](https://github.com/Sanjai-Gopal) | Smart recurring-expense anomaly detection and monthly savings forecast |
 | Jaynil Baman | [@bamanjaynil](https://github.com/bamanjaynil) | Local-first encrypted budget export and monthly spending breakdown |
 | Lalit Kumar Singh | [@lalit71718-bit](https://github.com/lalit71718-bit) | Home screen widget to add an expense in one line, like `120 pizza #food` |
+| Pravin (Contributor) | [@PRAVIN-952006](https://github.com/PRAVIN-952006) | Automatic CSV/PDF bank statement importer with customizable category rules |
