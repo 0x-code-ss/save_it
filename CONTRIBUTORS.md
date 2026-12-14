@@ -35,3 +35,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Jaynil Baman | [@bamanjaynil](https://github.com/bamanjaynil) | Local-first encrypted budget export and monthly spending breakdown |
 | Lalit Kumar Singh | [@lalit71718-bit](https://github.com/lalit71718-bit) | Home screen widget to add an expense in one line, like `120 pizza #food` |
 | Pravin (Contributor) | [@PRAVIN-952006](https://github.com/PRAVIN-952006) | Automatic CSV/PDF bank statement importer with customizable category rules |
+| Utkarsh Kumar | [@UtkarshCodecom](https://github.com/UtkarshCodecom) | A personal "savings bank": when I overspend I take a loan from my own savings and repay it, so it feels like a real loan and my savings keep growing. |
