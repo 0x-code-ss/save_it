@@ -36,6 +36,8 @@
 
 ## Screenshots
 <!-- Upload screenshots to your GitHub PR description to get image URLs, then paste them here -->
+<img width="1147" height="1467" alt="Screenshot 2026-12-15 122859" src="https://github.com/user-attachments/assets/6c0063c3-3bda-4153-8ce6-29ac5fcdb8d6" />
+<img width="1230" height="1730" alt="Screenshot 2026-12-15 122646" src="https://github.com/user-attachments/assets/3c7f7f76-2ddf-44c0-bad6-32d8c62dd37c" />
 
 ---
 
