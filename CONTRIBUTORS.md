@@ -40,3 +40,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Yuvraj | [@YuvrajGotra](https://github.com/YuvrajGotra) | If I enter `40 chai #food` twice in a minute, show me the first entry and let me undo the second one or keep both. |
 | Lakshita Kumari | [@kumarilakshita](https://github.com/kumarilakshita) | A smart savings tracker that automatically rounds up every purchase and saves the spare change towards my goal. |
 | Pratham Makwana | [@pdmakwana2010](https://github.com/pdmakwana2010) | Automated monthly reminders to log savings and track target progress |
+| Pranshu Sethi | [@iampranshusethi](https://github.com/iampranshusethi) | A monthly budget for each category, with a warning when I cross 80% of it |
