@@ -42,3 +42,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Pratham Makwana | [@pdmakwana2010](https://github.com/pdmakwana2010) | Automated monthly reminders to log savings and track target progress |
 | Pranshu Sethi | [@iampranshusethi](https://github.com/iampranshusethi) | A monthly budget for each category, with a warning when I cross 80% of it |
 | Lakshmi Pranay Tej Ravulakol | [@Pranay207](https://github.com/Pranay207) | Undo recent transaction deletion with a short recovery window. |
+| Yug Patni | [@yugpatni2612-bit](https://github.com/yugpatni2612-bit) | Split-bill tracker for group outings that automatically calculates who owes whom and links each settled share back to my personal expense log |
