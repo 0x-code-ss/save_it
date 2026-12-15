@@ -13,15 +13,15 @@
 | Add expense: ₹250 `sauravkrsingh19` | Pass | Saved and visible in history with my GitHub username as title |
 | Add income: ₹5,000 | Pass | Income recorded and reflected in totals |
 | Transaction history | Pass | All created transactions listed correctly |
-| Calendar view | Pass | Calendar view accessible and working |
-| Analytics screen | Pass | Analytics screen accessible and working |
+| Calendar view | Not accessible | The Calendar tab exists inside the Transactions screen, but the bottom navigation bar is commented out in `NavGraph.kt`, so that screen can't be reached in the current build |
+| Analytics screen | Not accessible | The Stats/Analytics screen exists in code (`AnalyticsScreen.kt`) but there is no navigation path to it — the bottom nav is commented out and no other screen links to it |
 | Light and dark mode | Pass | Both themes work, dark mode looks clean |
 | Delete dialog: Cancel | Pass | Dialog dismissed, transaction kept |
 | Delete dialog: Delete | Pass | Transaction removed after confirming |
 
 ## Bugs encountered
 
-None
+- Bottom navigation bar is commented out in `NavGraph.kt`, making the Transactions (Log), Analytics (Stats), Friends, and Settings-adjacent screens unreachable from the UI. Home screen works as the main screen, but several implemented screens are dead code.
 
 ## Questions
 
@@ -35,7 +35,7 @@ Add a search bar to find old entries quickly when the transaction list gets long
 
 **3. Did you encounter any unexpected behaviour while using the application?**
 
-No bugs noticed during testing.
+Yes — I could not find any way to reach the Calendar, Analytics or Friends screens. Checking the source, the bottom navigation bar in NavGraph.kt is commented out and no other navigation path exists, so those screens appear unreachable in this build.
 
 ## Screenshots
 
