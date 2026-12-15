@@ -49,3 +49,16 @@
 
 3. **Did you encounter any unexpected behaviour while using the application?**
    <Write 1–2 sentences describing your real experience testing the app.>
+
+---
+
+## Questions & Feedback
+
+1. **Which feature did you find most useful and why?**
+   The quick text entry bar (like typing `120 coffee #food`) is super fast because it parses the amount, title, and category in one go without opening extra forms.
+
+2. **What is one improvement you would suggest?**
+   Adding a search bar and category filter on the main transaction history screen would make finding older transactions much quicker once the list grows.
+
+3. **Did you encounter any unexpected behaviour while using the application?**
+   No major bugs or crashes occurred during testing; adding income/expenses, switching themes, and the delete confirmation dialog all worked smoothly.
