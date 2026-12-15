@@ -39,18 +39,7 @@
 <img width="1147" height="1467" alt="Screenshot 2026-12-15 122859" src="https://github.com/user-attachments/assets/6c0063c3-3bda-4153-8ce6-29ac5fcdb8d6" />
 <img width="1230" height="1730" alt="Screenshot 2026-12-15 122646" src="https://github.com/user-attachments/assets/3c7f7f76-2ddf-44c0-bad6-32d8c62dd37c" />
 
----
 
-## Questions & Feedback
-
-1. **Which feature did you find most useful and why?**
-   The quick transaction entry combined with the calendar view makes logging daily expenses effortless while letting you immediately see which days have the highest spending.
-
-2. **What is one improvement you would suggest?**
-   Adding a search bar and category/date filters on the transaction history screen would make it much easier to locate specific past expenses once the list grows larger.
-
-3. **Did you encounter any unexpected behaviour while using the application?**
-   <Write 1–2 sentences describing your real experience testing the app.>
 
 ---
 
