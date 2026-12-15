@@ -1,5 +1,6 @@
 package com.phi.nance.ui.screens.transactions
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,20 +16,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
@@ -37,6 +48,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,32 +60,61 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.phi.nance.domain.model.Category
 import com.phi.nance.domain.model.Transaction
+import com.phi.nance.domain.usecase.DateRangeFilter
+import com.phi.nance.domain.usecase.TransactionFilter
+import com.phi.nance.domain.usecase.TransactionTypeFilter
+import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.TransactionItem
 import com.phi.nance.ui.components.formatAmount
+import com.phi.nance.ui.components.iconRes
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsScreen(
+    onBack: (() -> Unit)? = null,
     viewModel: TransactionsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     var pendingTransaction by remember { mutableStateOf<Transaction?>(null) }
+    var showFilters by remember { mutableStateOf(true) }
+    var showDateRangeDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             MediumTopAppBar(
                 title = { Text("Transactions", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back"
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { showFilters = !showFilters }) {
+                        val badge = uiState.filter.activeFilterCount
+                        Text(
+                            text = if (badge > 0) "Filters ($badge)" else if (showFilters) "Hide Filters" else "Filters"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.mediumTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -99,10 +140,29 @@ fun TransactionsScreen(
                 )
             }
 
+            SearchAndFilterHeader(
+                filter = uiState.filter,
+                showFilters = showFilters,
+                matchingCount = uiState.transactions.size,
+                totalCount = uiState.totalTransactionCount,
+                onQueryChange = viewModel::onSearchQueryChange,
+                onTypeSelect = viewModel::selectTypeFilter,
+                onCategorySelect = viewModel::selectCategoryFilter,
+                onDateRangeSelect = { range ->
+                    if (range == DateRangeFilter.CUSTOM) {
+                        showDateRangeDialog = true
+                    } else {
+                        viewModel.selectDateRangeFilter(range)
+                    }
+                },
+                onClearAll = viewModel::clearFilters
+            )
+
             when (uiState.selectedTab) {
                 TransactionsTab.LIST -> ListTab(
                     uiState = uiState,
-                    onDeleteClick = { pendingTransaction = it }
+                    onDeleteClick = { pendingTransaction = it },
+                    onClearFilters = viewModel::clearFilters
                 )
                 TransactionsTab.CALENDAR -> CalendarTab(
                     uiState = uiState,
@@ -111,6 +171,16 @@ fun TransactionsScreen(
                 )
             }
         }
+    }
+
+    if (showDateRangeDialog) {
+        CustomDateRangePickerDialog(
+            onDismiss = { showDateRangeDialog = false },
+            onConfirm = { startMillis, endMillis ->
+                viewModel.setCustomDateRange(startMillis, endMillis)
+                showDateRangeDialog = false
+            }
+        )
     }
 
     if (pendingTransaction != null) {
@@ -140,13 +210,237 @@ fun TransactionsScreen(
 }
 
 @Composable
+private fun SearchAndFilterHeader(
+    filter: TransactionFilter,
+    showFilters: Boolean,
+    matchingCount: Int,
+    totalCount: Int,
+    onQueryChange: (String) -> Unit,
+    onTypeSelect: (TransactionTypeFilter) -> Unit,
+    onCategorySelect: (Category?) -> Unit,
+    onDateRangeSelect: (DateRangeFilter) -> Unit,
+    onClearAll: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedTextField(
+            value = filter.query,
+            onValueChange = onQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            placeholder = { Text("Search by title, note, or category") },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search transactions"
+                )
+            },
+            trailingIcon = {
+                if (filter.query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Clear search"
+                        )
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        )
+
+        AnimatedVisibility(visible = showFilters) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(TransactionTypeFilter.entries) { typeOption ->
+                        FilterChip(
+                            selected = filter.type == typeOption,
+                            onClick = { onTypeSelect(typeOption) },
+                            label = { Text(typeOption.label) }
+                        )
+                    }
+                }
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(DateRangeFilter.entries) { dateOption ->
+                        val labelText = if (
+                            dateOption == DateRangeFilter.CUSTOM &&
+                            filter.dateRange == DateRangeFilter.CUSTOM &&
+                            filter.customStartMillis != null
+                        ) {
+                            formatCustomRangeLabel(filter.customStartMillis, filter.customEndMillis)
+                        } else {
+                            dateOption.label
+                        }
+                        FilterChip(
+                            selected = filter.dateRange == dateOption,
+                            onClick = { onDateRangeSelect(dateOption) },
+                            label = { Text(labelText) },
+                            leadingIcon = if (dateOption == DateRangeFilter.CUSTOM) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Default.DateRange,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            } else null
+                        )
+                    }
+                }
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = filter.category == null,
+                            onClick = { onCategorySelect(null) },
+                            label = { Text("All Categories") }
+                        )
+                    }
+                    items(Category.all) { category ->
+                        FilterChip(
+                            selected = filter.category == category,
+                            onClick = { onCategorySelect(category) },
+                            label = { Text(category.label) },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(category.iconRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (filter.hasActiveFilters) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Showing $matchingCount of $totalCount transactions",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = onClearAll) {
+                    Text("Clear filters")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CustomDateRangePickerDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (Long?, Long?) -> Unit
+) {
+    val pickerState = rememberDateRangePickerState()
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirm(pickerState.selectedStartDateMillis, pickerState.selectedEndDateMillis)
+                },
+                enabled = pickerState.selectedStartDateMillis != null
+            ) {
+                Text("Apply")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    ) {
+        DateRangePicker(
+            state = pickerState,
+            modifier = Modifier.height(460.dp),
+            title = {
+                Text(
+                    text = "Select date range",
+                    modifier = Modifier.padding(start = 24.dp, top = 16.dp)
+                )
+            }
+        )
+    }
+}
+
+private fun formatCustomRangeLabel(startMillis: Long, endMillis: Long?): String {
+    val fmt = SimpleDateFormat("d MMM", Locale.getDefault())
+    val startStr = fmt.format(Date(startMillis))
+    if (endMillis == null) return startStr
+    val endStr = fmt.format(Date(endMillis))
+    return if (startStr == endStr) startStr else "$startStr – $endStr"
+}
+
+@Composable
 private fun ListTab(
     uiState: TransactionsUiState,
-    onDeleteClick: (Transaction) -> Unit
+    onDeleteClick: (Transaction) -> Unit,
+    onClearFilters: () -> Unit
 ) {
     if (uiState.groupedByDate.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No transactions yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (uiState.filter.hasActiveFilters && uiState.totalTransactionCount > 0) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(44.dp)
+                    )
+                    Text(
+                        text = "No matching transactions",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Try a different search term or clear your active filters.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedButton(onClick = onClearFilters) {
+                        Text("Clear all filters")
+                    }
+                }
+            } else {
+                EmptyTransactionsState()
+            }
         }
         return
     }
