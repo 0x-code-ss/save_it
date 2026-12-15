@@ -41,3 +41,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Lakshita Kumari | [@kumarilakshita](https://github.com/kumarilakshita) | A smart savings tracker that automatically rounds up every purchase and saves the spare change towards my goal. |
 | Pratham Makwana | [@pdmakwana2010](https://github.com/pdmakwana2010) | Automated monthly reminders to log savings and track target progress |
 | Pranshu Sethi | [@iampranshusethi](https://github.com/iampranshusethi) | A monthly budget for each category, with a warning when I cross 80% of it |
+| Lakshmi Pranay Tej Ravulakol | [@Pranay207](https://github.com/Pranay207) | Undo recent transaction deletion with a short recovery window. |
