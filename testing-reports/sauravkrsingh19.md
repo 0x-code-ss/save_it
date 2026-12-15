@@ -14,7 +14,6 @@
 | Add income: ₹5,000 | Pass | Income recorded and reflected in totals |
 | Transaction history | Pass | All created transactions listed correctly |
 | Calendar view | Not accessible | The Calendar tab exists inside the Transactions screen, but the bottom navigation bar is commented out in `NavGraph.kt`, so that screen can't be reached in the current build |
-| Analytics screen | Not accessible | The Stats/Analytics screen exists in code (`AnalyticsScreen.kt`) but there is no navigation path to it — the bottom nav is commented out and no other screen links to it |
 | Light and dark mode | Pass | Both themes work, dark mode looks clean |
 | Delete dialog: Cancel | Pass | Dialog dismissed, transaction kept |
 | Delete dialog: Delete | Pass | Transaction removed after confirming |
