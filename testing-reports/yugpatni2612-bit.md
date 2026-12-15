@@ -1,0 +1,51 @@
+# Application Testing & Feedback Report — save_it
+
+- **GitHub Username:** [@yugpatni2612-bit](https://github.com/yugpatni2612-bit)
+- **Device / Emulator:** Medium Phone API 37.0 Emulator (Android Studio)
+- **Build Tested:** Debug APK (`main` branch)
+
+---
+
+## Features Explored
+- Quick transaction entry for expenses (`Food`, etc.) and income
+- Transaction history list and interactive calendar view
+- Analytics screen with category-wise spending breakdown
+- Light and Dark theme switching
+- Transaction deletion confirmation dialog (`Cancel` and `Delete` actions)
+
+---
+
+## Testing Results
+
+| Test Case | Action Performed | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| Add Expense (`Coffee`) | Created ₹120 expense titled `Coffee` under `Food` | Entry saved and total balance updated | Pass |
+| Add Expense (`yugpatni2612-bit`) | Created ₹250 expense titled `yugpatni2612-bit` | Entry saved with GitHub username visible | Pass |
+| Record Income | Added ₹5,000 income transaction | Income logged and net balance updated | Pass |
+| Transaction History & Calendar | Inspected transaction list and calendar view dates | Transactions displayed accurately by date | Pass |
+| Analytics Screen | Opened analytics view to inspect category breakdown | Charts and totals matched entered dummy data | Pass |
+| Light / Dark Mode | Switched theme between light and dark modes | UI adapted cleanly with readable contrast | Pass |
+| Delete Confirmation Dialog | Opened delete dialog, tested **Cancel**, then **Delete** | Cancel preserved entry; Delete removed it | Pass |
+
+---
+
+## Bugs / Unexpected Behaviour Encountered
+- <Write "None — all core flows worked smoothly during testing." OR describe any minor UI/UX issue you noticed>
+
+---
+
+## Screenshots
+<!-- Upload screenshots to your GitHub PR description to get image URLs, then paste them here -->
+
+---
+
+## Questions & Feedback
+
+1. **Which feature did you find most useful and why?**
+   The quick transaction entry combined with the calendar view makes logging daily expenses effortless while letting you immediately see which days have the highest spending.
+
+2. **What is one improvement you would suggest?**
+   Adding a search bar and category/date filters on the transaction history screen would make it much easier to locate specific past expenses once the list grows larger.
+
+3. **Did you encounter any unexpected behaviour while using the application?**
+   <Write 1–2 sentences describing your real experience testing the app.>
