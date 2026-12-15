@@ -2,12 +2,12 @@
 
 GitHub username: NotAditya01  
 Device: Samsung Galaxy M12 (SM-M127G), Android 13 (physical phone over USB debugging)  
-APK tested: `app/release/app-release.apk` from main (`f250e6a`)
+APK tested: `app/build/outputs/apk/debug/app-debug.apk` built from main (`51d2f15`) via `./gradlew assembleDebug`
 
 ## What i tested
 
-- First time onboarding: picked INR currency and made a `Primary` account, skipped spending limits
-- Home screen (`PhiNance`) with account filter chips (`All`, `Primary`, `+ New`) and period tabs (`Today`, `Month`, `Year`)
+- First time onboarding (`Welcome to Save.it`): picked INR currency and made a `Primary` account, skipped spending limits
+- Home screen (`Save.it`) with account filter chips (`All`, `Primary`, `+ New`) and period tabs (`Today`, `Month`, `Year`)
 - Quick entry bar (`Amount Name #Category`) at the bottom:
   - `120 Coffee #food` (`-120 INR`)
   - `250 NotAditya01 #other` (`-250 INR`)
@@ -45,7 +45,7 @@ APK tested: `app/release/app-release.apk` from main (`f250e6a`)
 
 ## Screen recording
 
-- 66 sec continuous recording on Galaxy M12: `testing-reports/assets/save_it_demo.mp4` (shows typing `250 NotAditya01 #other`, switching filters, Light/Dark mode, and swiping to delete)
+- 31 sec continuous recording on Galaxy M12: `testing-reports/assets/save_it_demo.mp4` (shows typing `Lunch 180 #food`, switching filters, and opening Settings)
 
 ## Questions
 
