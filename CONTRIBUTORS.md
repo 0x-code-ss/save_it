@@ -44,3 +44,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Lakshmi Pranay Tej Ravulakol | [@Pranay207](https://github.com/Pranay207) | Undo recent transaction deletion with a short recovery window. |
 | Yug Patni | [@yugpatni2612-bit](https://github.com/yugpatni2612-bit) | Split-bill tracker for group outings that automatically calculates who owes whom and links each settled share back to my personal expense log |
 | Md Affan Ali | [@iaffaan](https://github.com/iaffaan) | Let me set a weekly spending limit for campus meals and show how much I can spend per day until Sunday. |
+| Parv Arhatia | [@parvarh26](https://github.com/parvarh26) | Smart recurring-subscription renewal detector with one-tap budget lock alerts before auto-debit. |
