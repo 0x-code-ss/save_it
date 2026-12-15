@@ -46,3 +46,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Md Affan Ali | [@iaffaan](https://github.com/iaffaan) | Let me set a weekly spending limit for campus meals and show how much I can spend per day until Sunday. |
 | Parv Arhatia | [@parvarh26](https://github.com/parvarh26) | Smart recurring-subscription renewal detector with one-tap budget lock alerts before auto-debit. |
 | Mann Kumar Gupta | [@mann126](https://github.com/mann126) | A budget splitting feature for trips and daily expenses, which would help the consumer to connect and the app to expand more 
+| Hritika Singh | [@hritikaaaaa](https://github.com/hritikaaaaa) | A feature which nudges you by notification at night asking what you spent today, and you can tag each spend with your mood so you'll be able to track when you spend the most. At the end of the month you get a song which matches your spending mood, that keeps you excited. |
