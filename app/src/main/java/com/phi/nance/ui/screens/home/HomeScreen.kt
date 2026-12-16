@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -143,6 +144,7 @@ private val accountEmojis = listOf("💳", "🏦", "💰", "💵", "🏧", "🪙
 @Composable
 fun HomeScreen(
     onNavigateToSettings: () -> Unit = {},
+    onNavigateToTransactions: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val uiState           by viewModel.uiState.collectAsStateWithLifecycle()
@@ -196,6 +198,13 @@ fun HomeScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = onNavigateToTransactions) {
+                            Icon(
+                                imageVector        = Icons.Default.Search,
+                                contentDescription = "Search & Transaction History",
+                                tint               = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                         IconButton(onClick = onNavigateToSettings) {
                             Icon(
                                 painter            = painterResource(R.drawable.settings),

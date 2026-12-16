@@ -55,7 +55,7 @@ fun TransactionItem(
         modifier          = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(CardBlack)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -77,6 +77,7 @@ fun TransactionItem(
             Text(
                 text       = transaction.title,
                 style      = MaterialTheme.typography.bodyLarge,
+                color      = MaterialTheme.colorScheme.onSurface,
                 maxLines   = 1,
                 overflow   = TextOverflow.Ellipsis
             )
