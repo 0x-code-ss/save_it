@@ -51,3 +51,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Anushka Ghosh | [@Code-0ne](https://github.com/Code-0ne) | Biometric authentication to secure personal financial data |
 | Subham Kumar | [@Subham-531](https://github.com/Subham-531) | A hostel expense tracker that shows my remaining monthly budget and daily safe spending limit. |
 | Shlok Sangwan | [@shloksangwan](https://github.com/shloksangwan) | A home-screen widget that shows how much I have spent today and how much of my daily budget is left. |
+| Himanshi Yadav | [@yhimanshi](https://github.com/yhimanshi) | Expense splitting among friends or people |
