@@ -46,4 +46,5 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Md Affan Ali | [@iaffaan](https://github.com/iaffaan) | Let me set a weekly spending limit for campus meals and show how much I can spend per day until Sunday. |
 | Parv Arhatia | [@parvarh26](https://github.com/parvarh26) | Smart recurring-subscription renewal detector with one-tap budget lock alerts before auto-debit. |
 | Mann Kumar Gupta | [@mann126](https://github.com/mann126) | A budget splitting feature for trips and daily expenses, which would help the consumer to connect and the app to expand more |
-| Prakhar Gupta | [@prakhar81980](https://github.com/prakhar81980) | Data visualisation for spend in different categories, and many other aspects like increase/decrease in spends for different categories || Subham Kumar | [@Subham-531](https://github.com/Subham-531) | A hostel expense tracker that shows my remaining monthly budget and daily safe spending limit. |
+| Prakhar Gupta | [@prakhar81980](https://github.com/prakhar81980) | Data visualisation for spend in different categories, and many other aspects like increase/decrease in spends for different categories |
+| Subham Kumar | [@Subham-531](https://github.com/Subham-531) | A hostel expense tracker that shows my remaining monthly budget and daily safe spending limit. |
