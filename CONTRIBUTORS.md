@@ -50,3 +50,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Hritika Singh| [@hritikaaaaa](https://github.com/hritikaaaaa) | A feature which nudges you by notification at night asking what you spent today, and you can tag each spend with your mood so you'll be able to track when you spend the most. At the end of the month you get a song which matches your spending mood, that keeps you excited. |
 | Anushka Ghosh | [@Code-0ne](https://github.com/Code-0ne) | Biometric authentication to secure personal financial data |
 | Subham Kumar | [@Subham-531](https://github.com/Subham-531) | A hostel expense tracker that shows my remaining monthly budget and daily safe spending limit. |
+| Himanshi Yadav | [@yhimanshi](https://github.com/yhimanshi) | Expense splitting among friends or people |
