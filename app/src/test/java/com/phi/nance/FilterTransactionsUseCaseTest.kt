@@ -6,6 +6,7 @@ import com.phi.nance.domain.model.TransactionType
 import com.phi.nance.domain.usecase.DateRangeFilter
 import com.phi.nance.domain.usecase.FilterTransactionsUseCase
 import com.phi.nance.domain.usecase.TransactionFilter
+import com.phi.nance.domain.usecase.TransactionSortOption
 import com.phi.nance.domain.usecase.TransactionTypeFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -185,7 +186,7 @@ class FilterTransactionsUseCaseTest {
             nowMillis = anchorMillis,
             timeZone = utc
         )
-        assertEquals(listOf(11L, 12L), result.map { it.id })
+        assertEquals(listOf(12L, 11L), result.map { it.id })
     }
 
     @Test
@@ -203,7 +204,7 @@ class FilterTransactionsUseCaseTest {
             nowMillis = anchorMillis,
             timeZone = utc
         )
-        assertEquals(listOf(21L, 22L), result.map { it.id })
+        assertEquals(listOf(22L, 21L), result.map { it.id })
     }
 
     @Test
@@ -221,7 +222,7 @@ class FilterTransactionsUseCaseTest {
             nowMillis = anchorMillis,
             timeZone = utc
         )
-        assertEquals(listOf(31L, 32L), result.map { it.id })
+        assertEquals(listOf(32L, 31L), result.map { it.id })
     }
 
     @Test
@@ -249,5 +250,84 @@ class FilterTransactionsUseCaseTest {
             timeZone = utc
         )
         assertEquals(listOf(2L, 3L, 4L), swappedRange.map { it.id })
+    }
+
+    @Test
+    fun filterByAmountRange_supportsMinMaxInclusiveAndInvalidBounds() {
+        val minOnly = useCase(
+            sampleTransactions,
+            TransactionFilter(minAmount = 450.0),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(2L, 3L, 4L), minOnly.map { it.id })
+
+        val maxOnly = useCase(
+            sampleTransactions,
+            TransactionFilter(maxAmount = 200.0),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(1L, 5L), maxOnly.map { it.id })
+
+        val minAndMax = useCase(
+            sampleTransactions,
+            TransactionFilter(minAmount = 200.0, maxAmount = 999.0),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(3L, 4L, 5L), minAndMax.map { it.id })
+
+        val impossibleRange = useCase(
+            sampleTransactions,
+            TransactionFilter(minAmount = 1000.0, maxAmount = 500.0),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertTrue(impossibleRange.isEmpty())
+    }
+
+    @Test
+    fun sortOptions_orderByDateAndAmountAccurately() {
+        val oldest = useCase(
+            sampleTransactions,
+            TransactionFilter(sortOption = TransactionSortOption.DATE_OLDEST),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(5L, 4L, 3L, 2L, 1L), oldest.map { it.id })
+
+        val highestAmount = useCase(
+            sampleTransactions,
+            TransactionFilter(sortOption = TransactionSortOption.AMOUNT_HIGH_TO_LOW),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(2L, 4L, 3L, 5L, 1L), highestAmount.map { it.id })
+
+        val lowestAmount = useCase(
+            sampleTransactions,
+            TransactionFilter(sortOption = TransactionSortOption.AMOUNT_LOW_TO_HIGH),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(1L, 5L, 3L, 4L, 2L), lowestAmount.map { it.id })
+    }
+
+    @Test
+    fun combinedFilters_amountRangeAndSortWorkWithSearchTypeAndDate() {
+        val result = useCase(
+            sampleTransactions,
+            TransactionFilter(
+                query = "coffee",
+                type = TransactionTypeFilter.EXPENSE,
+                minAmount = 100.0,
+                maxAmount = 1000.0,
+                sortOption = TransactionSortOption.AMOUNT_HIGH_TO_LOW
+            ),
+            nowMillis = anchorMillis,
+            timeZone = utc
+        )
+        assertEquals(listOf(4L, 5L, 1L), result.map { it.id })
     }
 }

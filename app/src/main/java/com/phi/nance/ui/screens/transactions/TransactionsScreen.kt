@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,6 +71,7 @@ import com.phi.nance.domain.model.Category
 import com.phi.nance.domain.model.Transaction
 import com.phi.nance.domain.usecase.DateRangeFilter
 import com.phi.nance.domain.usecase.TransactionFilter
+import com.phi.nance.domain.usecase.TransactionSortOption
 import com.phi.nance.domain.usecase.TransactionTypeFilter
 import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.TransactionItem
@@ -142,6 +145,9 @@ fun TransactionsScreen(
 
             SearchAndFilterHeader(
                 filter = uiState.filter,
+                minAmountInput = uiState.minAmountInput,
+                maxAmountInput = uiState.maxAmountInput,
+                currency = uiState.currency,
                 showFilters = showFilters,
                 matchingCount = uiState.transactions.size,
                 totalCount = uiState.totalTransactionCount,
@@ -155,6 +161,9 @@ fun TransactionsScreen(
                         viewModel.selectDateRangeFilter(range)
                     }
                 },
+                onMinAmountChange = viewModel::onMinAmountChange,
+                onMaxAmountChange = viewModel::onMaxAmountChange,
+                onSortSelect = viewModel::selectSortOption,
                 onClearAll = viewModel::clearFilters
             )
 
@@ -212,6 +221,9 @@ fun TransactionsScreen(
 @Composable
 private fun SearchAndFilterHeader(
     filter: TransactionFilter,
+    minAmountInput: String,
+    maxAmountInput: String,
+    currency: String,
     showFilters: Boolean,
     matchingCount: Int,
     totalCount: Int,
@@ -219,6 +231,9 @@ private fun SearchAndFilterHeader(
     onTypeSelect: (TransactionTypeFilter) -> Unit,
     onCategorySelect: (Category?) -> Unit,
     onDateRangeSelect: (DateRangeFilter) -> Unit,
+    onMinAmountChange: (String) -> Unit,
+    onMaxAmountChange: (String) -> Unit,
+    onSortSelect: (TransactionSortOption) -> Unit,
     onClearAll: () -> Unit
 ) {
     Column(
@@ -327,6 +342,75 @@ private fun SearchAndFilterHeader(
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = minAmountInput,
+                        onValueChange = onMinAmountChange,
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Min ($currency)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        trailingIcon = {
+                            if (minAmountInput.isNotEmpty()) {
+                                IconButton(onClick = { onMinAmountChange("") }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Clear minimum amount",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        )
+                    )
+                    OutlinedTextField(
+                        value = maxAmountInput,
+                        onValueChange = onMaxAmountChange,
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Max ($currency)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        trailingIcon = {
+                            if (maxAmountInput.isNotEmpty()) {
+                                IconButton(onClick = { onMaxAmountChange("") }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Clear maximum amount",
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                        )
+                    )
+                }
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(TransactionSortOption.entries) { sortOption ->
+                        FilterChip(
+                            selected = filter.sortOption == sortOption,
+                            onClick = { onSortSelect(sortOption) },
+                            label = { Text(sortOption.label) }
                         )
                     }
                 }
@@ -445,20 +529,15 @@ private fun ListTab(
         return
     }
 
+    val isAmountSort = uiState.filter.sortOption == TransactionSortOption.AMOUNT_HIGH_TO_LOW ||
+        uiState.filter.sortOption == TransactionSortOption.AMOUNT_LOW_TO_HIGH
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 120.dp)
     ) {
-        uiState.groupedByDate.forEach { (date, txs) ->
-            item {
-                Text(
-                    text = date,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
-            items(txs, key = { it.id }) { tx ->
+        if (isAmountSort) {
+            items(uiState.transactions, key = { it.id }) { tx ->
                 SwipeableTransactionItem(
                     transaction = tx,
                     currency = uiState.currency,
@@ -468,6 +547,28 @@ private fun ListTab(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
+            }
+        } else {
+            uiState.groupedByDate.forEach { (date, txs) ->
+                item {
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                }
+                items(txs, key = { it.id }) { tx ->
+                    SwipeableTransactionItem(
+                        transaction = tx,
+                        currency = uiState.currency,
+                        onDeleteClick = onDeleteClick
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
             }
         }
     }

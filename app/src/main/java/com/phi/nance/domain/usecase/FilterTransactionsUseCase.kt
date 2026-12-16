@@ -20,19 +20,32 @@ enum class DateRangeFilter(val label: String) {
     CUSTOM("Custom")
 }
 
+enum class TransactionSortOption(val label: String) {
+    DATE_NEWEST("Newest"),
+    DATE_OLDEST("Oldest"),
+    AMOUNT_HIGH_TO_LOW("Amount: High → Low"),
+    AMOUNT_LOW_TO_HIGH("Amount: Low → High")
+}
+
 data class TransactionFilter(
     val query: String = "",
     val type: TransactionTypeFilter = TransactionTypeFilter.ALL,
     val category: Category? = null,
     val dateRange: DateRangeFilter = DateRangeFilter.ALL,
     val customStartMillis: Long? = null,
-    val customEndMillis: Long? = null
+    val customEndMillis: Long? = null,
+    val minAmount: Double? = null,
+    val maxAmount: Double? = null,
+    val sortOption: TransactionSortOption = TransactionSortOption.DATE_NEWEST
 ) {
     val hasActiveFilters: Boolean
         get() = query.isNotBlank() ||
             type != TransactionTypeFilter.ALL ||
             category != null ||
-            dateRange != DateRangeFilter.ALL
+            dateRange != DateRangeFilter.ALL ||
+            minAmount != null ||
+            maxAmount != null ||
+            sortOption != TransactionSortOption.DATE_NEWEST
 
     val activeFilterCount: Int
         get() {
@@ -40,6 +53,8 @@ data class TransactionFilter(
             if (type != TransactionTypeFilter.ALL) count++
             if (category != null) count++
             if (dateRange != DateRangeFilter.ALL) count++
+            if (minAmount != null || maxAmount != null) count++
+            if (sortOption != TransactionSortOption.DATE_NEWEST) count++
             return count
         }
 }
@@ -57,12 +72,33 @@ class FilterTransactionsUseCase {
         val normalizedQuery = filter.query.trim()
         val dateBounds = computeDateBounds(filter, nowMillis, timeZone)
 
-        return transactions.filter { tx ->
+        val filtered = transactions.filter { tx ->
             matchesQuery(tx, normalizedQuery) &&
                 matchesType(tx, filter.type) &&
                 matchesCategory(tx, filter.category) &&
-                matchesDateBounds(tx.timestamp, dateBounds)
+                matchesDateBounds(tx.timestamp, dateBounds) &&
+                matchesAmountRange(tx.amount, filter.minAmount, filter.maxAmount)
         }
+
+        return applySort(filtered, filter.sortOption)
+    }
+
+    private fun applySort(
+        transactions: List<Transaction>,
+        sortOption: TransactionSortOption
+    ): List<Transaction> = when (sortOption) {
+        TransactionSortOption.DATE_NEWEST ->
+            transactions.sortedByDescending { it.timestamp }
+        TransactionSortOption.DATE_OLDEST ->
+            transactions.sortedBy { it.timestamp }
+        TransactionSortOption.AMOUNT_HIGH_TO_LOW ->
+            transactions.sortedWith(
+                compareByDescending<Transaction> { it.amount }.thenByDescending { it.timestamp }
+            )
+        TransactionSortOption.AMOUNT_LOW_TO_HIGH ->
+            transactions.sortedWith(
+                compareBy<Transaction> { it.amount }.thenByDescending { it.timestamp }
+            )
     }
 
     private fun matchesQuery(tx: Transaction, query: String): Boolean {
@@ -91,6 +127,12 @@ class FilterTransactionsUseCase {
     private fun matchesDateBounds(timestamp: Long, bounds: LongRange?): Boolean {
         if (bounds == null) return true
         return timestamp in bounds
+    }
+
+    private fun matchesAmountRange(amount: Double, minAmount: Double?, maxAmount: Double?): Boolean {
+        if (minAmount != null && amount < minAmount) return false
+        if (maxAmount != null && amount > maxAmount) return false
+        return true
     }
 
     internal fun computeDateBounds(

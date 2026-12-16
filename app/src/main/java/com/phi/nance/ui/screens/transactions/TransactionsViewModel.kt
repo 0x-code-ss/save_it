@@ -11,6 +11,7 @@ import com.phi.nance.domain.usecase.DeleteTransactionUseCase
 import com.phi.nance.domain.usecase.FilterTransactionsUseCase
 import com.phi.nance.domain.usecase.GetTransactionsUseCase
 import com.phi.nance.domain.usecase.TransactionFilter
+import com.phi.nance.domain.usecase.TransactionSortOption
 import com.phi.nance.domain.usecase.TransactionTypeFilter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +32,8 @@ data class TransactionsUiState(
     val totalTransactionCount: Int = 0,
     val groupedByDate: Map<String, List<Transaction>> = emptyMap(),
     val filter: TransactionFilter = TransactionFilter(),
+    val minAmountInput: String = "",
+    val maxAmountInput: String = "",
     val selectedTab: TransactionsTab = TransactionsTab.LIST,
     val selectedCalendarYear: Int = Calendar.getInstance().get(Calendar.YEAR),
     val selectedCalendarMonth: Int = Calendar.getInstance().get(Calendar.MONTH),
@@ -51,6 +54,8 @@ class TransactionsViewModel(
     private val _selectedMonth = MutableStateFlow(Calendar.getInstance().get(Calendar.MONTH))
     private val _selectedDay = MutableStateFlow<Int?>(null)
     private val _filter = MutableStateFlow(TransactionFilter())
+    private val _minAmountInput = MutableStateFlow("")
+    private val _maxAmountInput = MutableStateFlow("")
 
     val uiState: StateFlow<TransactionsUiState> = combine(
         getTransactions(),
@@ -59,7 +64,9 @@ class TransactionsViewModel(
         _selectedYear,
         _selectedMonth,
         _selectedDay,
-        _filter
+        _filter,
+        _minAmountInput,
+        _maxAmountInput
     ) { args ->
         @Suppress("UNCHECKED_CAST")
         val allTransactions = args[0] as List<Transaction>
@@ -69,6 +76,8 @@ class TransactionsViewModel(
         val month = args[4] as Int
         val day = args[5] as Int?
         val filter = args[6] as TransactionFilter
+        val minAmountInput = args[7] as String
+        val maxAmountInput = args[8] as String
 
         val filtered = filterTransactions(allTransactions, filter)
 
@@ -98,6 +107,8 @@ class TransactionsViewModel(
             totalTransactionCount = allTransactions.size,
             groupedByDate = grouped,
             filter = filter,
+            minAmountInput = minAmountInput,
+            maxAmountInput = maxAmountInput,
             selectedTab = tab,
             selectedCalendarYear = year,
             selectedCalendarMonth = month,
@@ -151,8 +162,42 @@ class TransactionsViewModel(
         }
     }
 
+    fun onMinAmountChange(raw: String) {
+        val sanitized = sanitizeDecimalInput(raw)
+        _minAmountInput.value = sanitized
+        val parsed = sanitized.toDoubleOrNull()?.takeIf { it >= 0.0 }
+        _filter.update { it.copy(minAmount = parsed) }
+    }
+
+    fun onMaxAmountChange(raw: String) {
+        val sanitized = sanitizeDecimalInput(raw)
+        _maxAmountInput.value = sanitized
+        val parsed = sanitized.toDoubleOrNull()?.takeIf { it >= 0.0 }
+        _filter.update { it.copy(maxAmount = parsed) }
+    }
+
+    fun selectSortOption(sortOption: TransactionSortOption) {
+        _filter.update { it.copy(sortOption = sortOption) }
+    }
+
     fun clearFilters() {
+        _minAmountInput.value = ""
+        _maxAmountInput.value = ""
         _filter.value = TransactionFilter()
+    }
+
+    private fun sanitizeDecimalInput(raw: String): String {
+        val sb = StringBuilder()
+        var hasDot = false
+        for (ch in raw) {
+            if (ch.isDigit()) {
+                sb.append(ch)
+            } else if (ch == '.' && !hasDot) {
+                hasDot = true
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
     }
 
     fun previousMonth() {
