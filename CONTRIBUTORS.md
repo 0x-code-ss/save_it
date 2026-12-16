@@ -47,3 +47,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Parv Arhatia | [@parvarh26](https://github.com/parvarh26) | Smart recurring-subscription renewal detector with one-tap budget lock alerts before auto-debit. |
 | Mann Kumar Gupta | [@mann126](https://github.com/mann126) | A budget splitting feature for trips and daily expenses, which would help the consumer to connect and the app to expand more |
 | Prakhar Gupta | [@prakhar81980](https://github.com/prakhar81980) | Data visualisation for spend in different categories, and many other aspects like increase/decrease in spends for different categories |
+| Praveen Lohar | [iec2026041-dot](https://github.com/iec2026041-dot) | Custom tags and categories to organize saved items and make them easier to find. |
