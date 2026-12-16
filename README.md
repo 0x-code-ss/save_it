@@ -1,5 +1,9 @@
 # save_it
 
+<p align="center">
+  <img src="design-submissions/app-icon/sameergera-pro/save_it-icon.png" alt="save_it App Icon" width="140" />
+</p>
+
 **Track smarter. Spend better. Save more.**
 
 save_it is an open-source Android personal finance application designed to make expense tracking fast, intuitive, and effortless.
