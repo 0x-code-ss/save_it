@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.phi.nance.data.datastore.PreferencesDataStore
 import com.phi.nance.data.datastore.UserPreferences
 import com.phi.nance.domain.model.Account
+import com.phi.nance.domain.model.Money
 import com.phi.nance.domain.model.Transaction
 import com.phi.nance.domain.model.TransactionType
+import com.phi.nance.domain.model.sumOfMoney
+import com.phi.nance.domain.model.totalAmount
 import com.phi.nance.domain.usecase.AddAccountUseCase
 import com.phi.nance.domain.usecase.AddTransactionUseCase
 import com.phi.nance.domain.usecase.DeleteTransactionUseCase
@@ -15,6 +18,8 @@ import com.phi.nance.domain.usecase.GetAccountsUseCase
 import com.phi.nance.domain.usecase.GetFriendsUseCase
 import com.phi.nance.domain.usecase.GetTransactionsUseCase
 import com.phi.nance.domain.usecase.ParseQuickEntryUseCase
+import com.phi.nance.ui.util.formatAmount
+import com.phi.nance.ui.util.formatDayHeader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,10 +28,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 data class HomeUiState(
     val transactionsByDate: List<Pair<String, List<Transaction>>> = emptyList(),
@@ -47,6 +50,7 @@ data class HomeUiState(
     val quickEntryText: String      = "",
     val quickEntryError: String?    = null,
     val quickEntryAccountId: Long   = 0L,
+    val isSavingQuickEntry: Boolean = false,
     val snackbarMessage: String?    = null,
     val capWarning: String?         = null,
     val isLoading: Boolean          = true
@@ -67,6 +71,7 @@ class HomeViewModel(
     private val _quickEntryText      = MutableStateFlow("")
     private val _quickEntryError     = MutableStateFlow<String?>(null)
     private val _snackbarMessage     = MutableStateFlow<String?>(null)
+    private val _isSavingQuickEntry  = MutableStateFlow(false)
     private val _selectedAccountId   = MutableStateFlow(0L)
     private val _quickEntryAccountId = MutableStateFlow(0L)
 
@@ -93,8 +98,9 @@ class HomeViewModel(
         combine(
             _quickEntryText,
             _quickEntryError,
-            _snackbarMessage
-        ) { t, e, s -> Triple(t, e, s) },
+            _snackbarMessage,
+            _isSavingQuickEntry
+        ) { t, e, s, saving -> QuickEntryState(t, e, s, saving) },
         getFriends(),
         combine(accountsState, _selectedAccountId, _quickEntryAccountId) { accs, selId, qeId ->
             val resolvedQeId = when {
@@ -104,7 +110,7 @@ class HomeViewModel(
             }
             Triple(accs, selId, resolvedQeId)
         }
-    ) { (txns, prefs), (quickText, quickError, snackbar), friends, (accounts, selectedAccountId, quickEntryAccountId) ->
+    ) { (txns, prefs), quickEntry, friends, (accounts, selectedAccountId, quickEntryAccountId) ->
 
         val now = System.currentTimeMillis()
         val cal = Calendar.getInstance()
@@ -128,9 +134,9 @@ class HomeViewModel(
 
         // Global (all-account) expenses — used for cap comparison
         val allExpenses = txns.filter { it.type == TransactionType.EXPENSE }
-        val globalDailyExpenses   = allExpenses.filter { it.timestamp >= dayStart   }.sumOf { it.amount }
-        val globalMonthlyExpenses = allExpenses.filter { it.timestamp >= monthStart }.sumOf { it.amount }
-        val globalYearlyExpenses  = allExpenses.filter { it.timestamp >= yearStart  }.sumOf { it.amount }
+        val globalDailyExpenses   = allExpenses.filter { it.timestamp >= dayStart   }.totalAmount()
+        val globalMonthlyExpenses = allExpenses.filter { it.timestamp >= monthStart }.totalAmount()
+        val globalYearlyExpenses  = allExpenses.filter { it.timestamp >= yearStart  }.totalAmount()
 
         // Account-filtered for display counter
         val filtered = if (selectedAccountId == 0L) txns
@@ -139,17 +145,17 @@ class HomeViewModel(
         val expenses = filtered.filter { it.type == TransactionType.EXPENSE }
         val income   = filtered.filter { it.type == TransactionType.INCOME  }
 
-        val yearlyExpenses  = expenses.filter { it.timestamp >= yearStart  }.sumOf { it.amount }
-        val monthlyExpenses = expenses.filter { it.timestamp >= monthStart }.sumOf { it.amount }
-        val dailyExpenses   = expenses.filter { it.timestamp >= dayStart   }.sumOf { it.amount }
+        val yearlyExpenses  = expenses.filter { it.timestamp >= yearStart  }.totalAmount()
+        val monthlyExpenses = expenses.filter { it.timestamp >= monthStart }.totalAmount()
+        val dailyExpenses   = expenses.filter { it.timestamp >= dayStart   }.totalAmount()
 
-        val yearlyIncome  = income.filter { it.timestamp >= yearStart  }.sumOf { it.amount }
-        val monthlyIncome = income.filter { it.timestamp >= monthStart }.sumOf { it.amount }
-        val dailyIncome   = income.filter { it.timestamp >= dayStart   }.sumOf { it.amount }
+        val yearlyIncome  = income.filter { it.timestamp >= yearStart  }.totalAmount()
+        val monthlyIncome = income.filter { it.timestamp >= monthStart }.totalAmount()
+        val dailyIncome   = income.filter { it.timestamp >= dayStart   }.totalAmount()
 
         val active   = friends.filter { !it.settled }
-        val owedToMe = active.filter { it.amountOwed > 0 }.sumOf {  it.amountOwed }
-        val iOwe     = active.filter { it.amountOwed < 0 }.sumOf { -it.amountOwed }
+        val owedToMe = active.filter { it.amountOwed > 0 }.sumOfMoney { Money.fromDouble(it.amountOwed) }.toDouble()
+        val iOwe     = active.filter { it.amountOwed < 0 }.sumOfMoney { Money.fromDouble(-it.amountOwed) }.toDouble()
 
         val capWarning = buildCapWarning(prefs, globalDailyExpenses, globalMonthlyExpenses, globalYearlyExpenses)
 
@@ -169,10 +175,11 @@ class HomeViewModel(
             totalOwedToMe      = owedToMe,
             totalIOwe          = iOwe,
             preferences        = prefs,
-            quickEntryText      = quickText,
-            quickEntryError     = quickError,
+            quickEntryText      = quickEntry.text,
+            quickEntryError     = quickEntry.error,
             quickEntryAccountId = quickEntryAccountId,
-            snackbarMessage     = snackbar,
+            isSavingQuickEntry  = quickEntry.isSaving,
+            snackbarMessage     = quickEntry.snackbar,
             capWarning         = capWarning,
             isLoading          = false
         )
@@ -204,25 +211,34 @@ class HomeViewModel(
     }
 
     fun submitQuickEntry() {
-        val text = _quickEntryText.value.trim()
-        if (text.isBlank()) return
+        // A second tap while the first insert is still running would save the same entry twice
+        if (_isSavingQuickEntry.value) return
 
-        val result = parseQuickEntry(text)
-        if (result == null || result.error != null) {
-            _quickEntryError.value = result?.error ?: "Invalid format. Try: 120 coffee #food"
-            return
+        val text = _quickEntryText.value
+        val transaction = when (val result = parseQuickEntry(text)) {
+            is ParseQuickEntryUseCase.Result.Failure -> {
+                _quickEntryError.value = result.error.message
+                return
+            }
+            is ParseQuickEntryUseCase.Result.Success -> result.transaction
         }
 
+        _isSavingQuickEntry.value = true
         viewModelScope.launch {
-            val acctId = when {
-                _quickEntryAccountId.value > 0L -> _quickEntryAccountId.value
-                _selectedAccountId.value > 0L   -> _selectedAccountId.value
-                else                            -> accountsState.value.firstOrNull()?.id ?: 0L
+            try {
+                val acctId = when {
+                    _quickEntryAccountId.value > 0L -> _quickEntryAccountId.value
+                    _selectedAccountId.value > 0L   -> _selectedAccountId.value
+                    else                            -> accountsState.value.firstOrNull()?.id ?: 0L
+                }
+                addTransaction(transaction.copy(accountId = acctId))
+                // Only clear the field if the user hasn't started typing the next entry
+                if (_quickEntryText.value == text) _quickEntryText.value = ""
+                _quickEntryError.value = null
+                _snackbarMessage.value = "\"${transaction.title}\" added"
+            } finally {
+                _isSavingQuickEntry.value = false
             }
-            addTransaction(result.transaction.copy(accountId = acctId))
-            _quickEntryText.value  = ""
-            _quickEntryError.value = null
-            _snackbarMessage.value = "\"${result.transaction.title}\" added"
         }
     }
 
@@ -232,11 +248,6 @@ class HomeViewModel(
         txns: List<Transaction>
     ): List<Pair<String, List<Transaction>>> {
         if (txns.isEmpty()) return emptyList()
-
-        val today     = Calendar.getInstance()
-        val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-        val weekFmt   = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
-        val oldFmt    = SimpleDateFormat("d MMM yyyy",  Locale.getDefault())
 
         return txns
             .sortedByDescending { it.timestamp }
@@ -249,21 +260,9 @@ class HomeViewModel(
             .entries
             .sortedByDescending { it.key }
             .map { (dayTs, dayTxns) ->
-                val c = Calendar.getInstance().apply { timeInMillis = dayTs }
-                val label = when {
-                    isSameDay(c, today)     -> "Today"
-                    isSameDay(c, yesterday) -> "Yesterday"
-                    c.get(Calendar.YEAR) == today.get(Calendar.YEAR) ->
-                        weekFmt.format(c.time)
-                    else -> oldFmt.format(c.time)
-                }
-                label to dayTxns.sortedByDescending { it.timestamp }
+                formatDayHeader(dayTs) to dayTxns.sortedByDescending { it.timestamp }
             }
     }
-
-    private fun isSameDay(a: Calendar, b: Calendar) =
-        a.get(Calendar.YEAR) == b.get(Calendar.YEAR) &&
-        a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
 
     private fun buildCapWarning(
         prefs: UserPreferences,
@@ -272,14 +271,18 @@ class HomeViewModel(
         yearly: Double
     ): String? {
         if (prefs.monthlyCap > 0 && monthly >= prefs.monthlyCap * 0.9)
-            return "Monthly cap: ${fmt(monthly)} / ${fmt(prefs.monthlyCap)}"
+            return "Monthly cap: ${formatAmount(monthly)} / ${formatAmount(prefs.monthlyCap)}"
         if (prefs.yearlyCap  > 0 && yearly  >= prefs.yearlyCap  * 0.9)
-            return "Yearly cap: ${fmt(yearly)} / ${fmt(prefs.yearlyCap)}"
+            return "Yearly cap: ${formatAmount(yearly)} / ${formatAmount(prefs.yearlyCap)}"
         if (prefs.dailyCap   > 0 && daily   >= prefs.dailyCap   * 0.9)
-            return "Daily cap: ${fmt(daily)} / ${fmt(prefs.dailyCap)}"
+            return "Daily cap: ${formatAmount(daily)} / ${formatAmount(prefs.dailyCap)}"
         return null
     }
-
-    private fun fmt(v: Double) =
-        if (v % 1.0 == 0.0) v.toLong().toString() else "%.2f".format(v)
 }
+
+private data class QuickEntryState(
+    val text: String,
+    val error: String?,
+    val snackbar: String?,
+    val isSaving: Boolean
+)

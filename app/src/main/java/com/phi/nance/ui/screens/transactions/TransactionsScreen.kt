@@ -53,12 +53,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phi.nance.domain.model.Transaction
+import com.phi.nance.domain.model.totalAmount
 import com.phi.nance.ui.components.TransactionItem
-import com.phi.nance.ui.components.formatAmount
+import com.phi.nance.ui.util.DatePattern
+import com.phi.nance.ui.util.formatDate
+import com.phi.nance.ui.util.formatMoney
 import org.koin.androidx.compose.koinViewModel
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,10 +212,11 @@ private fun CalendarTab(
             item {
                 Text(
                     text = "Transactions on ${uiState.selectedDay} ${
-                        SimpleDateFormat("MMMM", Locale.getDefault()).format(
+                        formatDate(
                             Calendar.getInstance().apply {
                                 set(Calendar.MONTH, uiState.selectedCalendarMonth)
-                            }.time
+                            }.timeInMillis,
+                            DatePattern.MONTH
                         )
                     }",
                     style = MaterialTheme.typography.titleSmall,
@@ -270,7 +272,7 @@ private fun MonthCalendar(
         set(Calendar.MONTH, month)
         set(Calendar.DAY_OF_MONTH, 1)
     }
-    val monthName = SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(cal.time)
+    val monthName = formatDate(cal.timeInMillis, DatePattern.MONTH_YEAR)
     val firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1
     val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
     val today = Calendar.getInstance()
@@ -389,9 +391,10 @@ private fun HourlyBreakdown(
             fontWeight = FontWeight.SemiBold
         )
         hourlyMap.entries.sortedBy { it.key }.forEach { (hour, txs) ->
-            val total = txs.sumOf { it.amount }
-            val label = SimpleDateFormat("h a", Locale.getDefault()).format(
-                Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, hour) }.time
+            val total = txs.totalAmount()
+            val label = formatDate(
+                Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, hour) }.timeInMillis,
+                DatePattern.HOUR
             )
             Row(
                 modifier = Modifier
@@ -403,7 +406,7 @@ private fun HourlyBreakdown(
             ) {
                 Text(label, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "${txs.size} tx · $currency ${formatAmount(total)}",
+                    "${txs.size} tx · ${formatMoney(total, currency)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
