@@ -45,4 +45,5 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Yug Patni | [@yugpatni2612-bit](https://github.com/yugpatni2612-bit) | Split-bill tracker for group outings that automatically calculates who owes whom and links each settled share back to my personal expense log |
 | Md Affan Ali | [@iaffaan](https://github.com/iaffaan) | Let me set a weekly spending limit for campus meals and show how much I can spend per day until Sunday. |
 | Parv Arhatia | [@parvarh26](https://github.com/parvarh26) | Smart recurring-subscription renewal detector with one-tap budget lock alerts before auto-debit. |
-| Mann Kumar Gupta | [@mann126](https://github.com/mann126) | A budget splitting feature for trips and daily expenses, which would help the consumer to connect and the app to expand more 
+| Mann Kumar Gupta | [@mann126](https://github.com/mann126) | A budget splitting feature for trips and daily expenses, which would help the consumer to connect and the app to expand more |
+| Prakhar Gupta | [@prakhar81980](https://github.com/prakhar81980) | Data visualisation for spend in different categories, and many other aspects like increase/decrease in spends for different categories |
