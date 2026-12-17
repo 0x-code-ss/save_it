@@ -1,6 +1,7 @@
 package com.phi.nance.ui.util
 
 import com.phi.nance.domain.model.Money
+import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -10,9 +11,22 @@ import java.util.Locale
 
 // ── Money ─────────────────────────────────────────────────────────────────────
 
+/**
+ * The amount rounded to 2 decimal places. An amount saved before the input limits existed may be
+ * too large for [Money] (shown unrounded) or not a number at all (null), and must not crash the app.
+ */
+private fun displayValue(amount: Double): BigDecimal? = when {
+    !amount.isFinite() -> null
+    else -> try {
+        Money.fromDouble(amount).toBigDecimal()
+    } catch (e: ArithmeticException) {
+        BigDecimal.valueOf(amount)
+    }
+}
+
 /** "5,000" or "1,234.50": whole amounts without decimals, anything else with exactly 2. */
 fun formatAmount(amount: Double, locale: Locale = Locale.getDefault()): String {
-    val value = Money.fromDouble(amount).toBigDecimal()
+    val value = displayValue(amount) ?: return amount.toString()
     val decimals = if (value.stripTrailingZeros().scale() <= 0) 0 else Money.DECIMALS
     return NumberFormat.getNumberInstance(locale).apply {
         isGroupingUsed        = true
@@ -28,7 +42,7 @@ fun formatMoney(amount: Double, currency: String, locale: Locale = Locale.getDef
 
 /** Plain number for pre-filling an amount field: no grouping, always a "." decimal point. */
 fun formatAmountForInput(amount: Double): String =
-    Money.fromDouble(amount).toBigDecimal().stripTrailingZeros().toPlainString()
+    displayValue(amount)?.stripTrailingZeros()?.toPlainString() ?: ""
 
 // ── Dates ─────────────────────────────────────────────────────────────────────
 

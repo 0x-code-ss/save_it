@@ -44,6 +44,14 @@ class FormattersTest {
     }
 
     @Test
+    fun `amounts saved before the limits existed are shown, not crashed on`() {
+        assertEquals("100,000,000,000,000,000,000", formatAmount(1e20, Locale.US))
+        assertEquals("100000000000000000000", formatAmountForInput(1e20))
+        assertEquals("NaN", formatAmount(Double.NaN, Locale.US))
+        assertEquals("", formatAmountForInput(Double.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun `dates use the given pattern`() {
         val ts = timestamp(2026, Calendar.DECEMBER, 15)
         assertEquals("15 Dec 2026", formatDate(ts, DatePattern.DAY_MONTH_YEAR, Locale.US))

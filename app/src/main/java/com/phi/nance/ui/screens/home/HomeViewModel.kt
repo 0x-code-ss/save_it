@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.phi.nance.data.datastore.PreferencesDataStore
 import com.phi.nance.data.datastore.UserPreferences
 import com.phi.nance.domain.model.Account
-import com.phi.nance.domain.model.Money
 import com.phi.nance.domain.model.Transaction
 import com.phi.nance.domain.model.TransactionType
-import com.phi.nance.domain.model.sumOfMoney
+import com.phi.nance.domain.model.sumOfAmounts
 import com.phi.nance.domain.model.totalAmount
 import com.phi.nance.domain.usecase.AddAccountUseCase
 import com.phi.nance.domain.usecase.AddTransactionUseCase
@@ -17,7 +16,7 @@ import com.phi.nance.domain.usecase.UpdateTransactionUseCase
 import com.phi.nance.domain.usecase.GetAccountsUseCase
 import com.phi.nance.domain.usecase.GetFriendsUseCase
 import com.phi.nance.domain.usecase.GetTransactionsUseCase
-import com.phi.nance.domain.usecase.ParseQuickEntryUseCase
+import com.phi.nance.domain.usecase.SubmitQuickEntryUseCase
 import com.phi.nance.ui.util.formatAmount
 import com.phi.nance.ui.util.formatDayHeader
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +58,7 @@ data class HomeUiState(
 class HomeViewModel(
     private val getTransactions: GetTransactionsUseCase,
     private val addTransaction: AddTransactionUseCase,
-    private val parseQuickEntry: ParseQuickEntryUseCase,
+    private val submitQuickEntryUseCase: SubmitQuickEntryUseCase,
     private val preferencesDataStore: PreferencesDataStore,
     private val getFriends: GetFriendsUseCase,
     private val getAccounts: GetAccountsUseCase,
@@ -71,7 +70,6 @@ class HomeViewModel(
     private val _quickEntryText      = MutableStateFlow("")
     private val _quickEntryError     = MutableStateFlow<String?>(null)
     private val _snackbarMessage     = MutableStateFlow<String?>(null)
-    private val _isSavingQuickEntry  = MutableStateFlow(false)
     private val _selectedAccountId   = MutableStateFlow(0L)
     private val _quickEntryAccountId = MutableStateFlow(0L)
 
@@ -99,7 +97,7 @@ class HomeViewModel(
             _quickEntryText,
             _quickEntryError,
             _snackbarMessage,
-            _isSavingQuickEntry
+            submitQuickEntryUseCase.isSaving
         ) { t, e, s, saving -> QuickEntryState(t, e, s, saving) },
         getFriends(),
         combine(accountsState, _selectedAccountId, _quickEntryAccountId) { accs, selId, qeId ->
@@ -154,8 +152,8 @@ class HomeViewModel(
         val dailyIncome   = income.filter { it.timestamp >= dayStart   }.totalAmount()
 
         val active   = friends.filter { !it.settled }
-        val owedToMe = active.filter { it.amountOwed > 0 }.sumOfMoney { Money.fromDouble(it.amountOwed) }.toDouble()
-        val iOwe     = active.filter { it.amountOwed < 0 }.sumOfMoney { Money.fromDouble(-it.amountOwed) }.toDouble()
+        val owedToMe = active.filter { it.amountOwed > 0 }.sumOfAmounts { it.amountOwed }
+        val iOwe     = active.filter { it.amountOwed < 0 }.sumOfAmounts { -it.amountOwed }
 
         val capWarning = buildCapWarning(prefs, globalDailyExpenses, globalMonthlyExpenses, globalYearlyExpenses)
 
@@ -211,33 +209,24 @@ class HomeViewModel(
     }
 
     fun submitQuickEntry() {
-        // A second tap while the first insert is still running would save the same entry twice
-        if (_isSavingQuickEntry.value) return
-
         val text = _quickEntryText.value
-        val transaction = when (val result = parseQuickEntry(text)) {
-            is ParseQuickEntryUseCase.Result.Failure -> {
-                _quickEntryError.value = result.error.message
-                return
-            }
-            is ParseQuickEntryUseCase.Result.Success -> result.transaction
-        }
-
-        _isSavingQuickEntry.value = true
         viewModelScope.launch {
-            try {
-                val acctId = when {
-                    _quickEntryAccountId.value > 0L -> _quickEntryAccountId.value
-                    _selectedAccountId.value > 0L   -> _selectedAccountId.value
-                    else                            -> accountsState.value.firstOrNull()?.id ?: 0L
+            val acctId = when {
+                _quickEntryAccountId.value > 0L -> _quickEntryAccountId.value
+                _selectedAccountId.value > 0L   -> _selectedAccountId.value
+                else                            -> accountsState.value.firstOrNull()?.id ?: 0L
+            }
+            when (val result = submitQuickEntryUseCase(text, acctId)) {
+                is SubmitQuickEntryUseCase.Result.Saved -> {
+                    // Only clear the field if the user hasn't started typing the next entry
+                    if (_quickEntryText.value == text) _quickEntryText.value = ""
+                    _quickEntryError.value = null
+                    _snackbarMessage.value = "\"${result.transaction.title}\" added"
                 }
-                addTransaction(transaction.copy(accountId = acctId))
-                // Only clear the field if the user hasn't started typing the next entry
-                if (_quickEntryText.value == text) _quickEntryText.value = ""
-                _quickEntryError.value = null
-                _snackbarMessage.value = "\"${transaction.title}\" added"
-            } finally {
-                _isSavingQuickEntry.value = false
+                // The text stays in the field, so the user can fix it or try again
+                is SubmitQuickEntryUseCase.Result.Rejected -> _quickEntryError.value = result.error.message
+                // A second tap while the first entry is still saving: nothing to do
+                SubmitQuickEntryUseCase.Result.AlreadySaving -> Unit
             }
         }
     }

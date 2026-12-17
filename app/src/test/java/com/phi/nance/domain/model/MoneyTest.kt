@@ -1,6 +1,7 @@
 package com.phi.nance.domain.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -41,9 +42,31 @@ class MoneyTest {
     }
 
     @Test
-    fun `non finite values become zero instead of crashing`() {
-        assertEquals(Money.ZERO, Money.fromDouble(Double.NaN))
-        assertEquals(Money.ZERO, Money.fromDouble(Double.POSITIVE_INFINITY))
+    fun `non finite values are rejected instead of becoming zero`() {
+        listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { value ->
+            assertThrows(IllegalArgumentException::class.java) { Money.fromDouble(value) }
+        }
+    }
+
+    @Test
+    fun `addition and subtraction up to the Long limits still work`() {
+        assertEquals(Money(Long.MAX_VALUE), Money(Long.MAX_VALUE - 1) + Money(1))
+        assertEquals(Money(Long.MIN_VALUE), Money(Long.MIN_VALUE + 1) - Money(1))
+    }
+
+    @Test
+    fun `addition and subtraction past the Long limits throw instead of wrapping`() {
+        assertThrows(ArithmeticException::class.java) { Money(Long.MAX_VALUE) + Money(1) }
+        assertThrows(ArithmeticException::class.java) { Money(Long.MIN_VALUE) - Money(1) }
+        assertThrows(ArithmeticException::class.java) { listOf(Money(Long.MAX_VALUE), Money(1)).sumOfMoney { it } }
+    }
+
+    @Test
+    fun `conversion at the largest amount that fits works and one paisa more throws`() {
+        val largest = BigDecimal.valueOf(Long.MAX_VALUE, Money.DECIMALS)
+        assertEquals(Money(Long.MAX_VALUE), Money.of(largest))
+        assertThrows(ArithmeticException::class.java) { Money.of(largest + BigDecimal("0.01")) }
+        assertThrows(ArithmeticException::class.java) { Money.fromDouble(1e17) }
     }
 
     @Test
@@ -52,5 +75,18 @@ class MoneyTest {
         val b = Money(1_250)
         assertEquals(Money(3_750), a - b)
         assertTrue(a > b)
+    }
+
+    @Test
+    fun `totals are exact for normal amounts`() {
+        val txs = listOf(0.1, 0.2).map { Transaction(amount = it, title = "x", category = "other") }
+        assertEquals(0.3, txs.totalAmount(), 0.0)
+    }
+
+    @Test
+    fun `totals of amounts saved before the limits existed don't crash`() {
+        val txs = listOf(1e20, 50.0).map { Transaction(amount = it, title = "x", category = "other") }
+        assertEquals(1e20 + 50.0, txs.totalAmount(), 0.0)
+        assertTrue(listOf(Double.NaN, 1.0).sumOfAmounts { it }.isNaN())
     }
 }

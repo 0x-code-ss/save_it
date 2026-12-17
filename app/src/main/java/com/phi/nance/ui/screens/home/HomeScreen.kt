@@ -85,6 +85,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phi.nance.R
 import com.phi.nance.domain.model.Account
+import com.phi.nance.domain.model.AmountInput
+import com.phi.nance.domain.model.errorOrNull
 import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.QuickEntryBar
 import com.phi.nance.ui.components.SummaryCard
@@ -565,6 +567,8 @@ private fun AddAccountDialog(
     var selectedEmoji  by remember { mutableStateOf(accountEmojis.first()) }
     var colorIndex     by remember { mutableIntStateOf(existingCount % CategoryColors.size) }
     var initialBalance by remember { mutableStateOf("") }
+    val balanceResult = AmountInput.parseOptional(initialBalance)
+    val balanceError  = balanceResult.errorOrNull()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -630,22 +634,25 @@ private fun AddAccountDialog(
                     placeholder     = { Text("0.00") },
                     singleLine      = true,
                     modifier        = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError         = balanceError != null,
+                    supportingText  = balanceError?.let { msg -> { Text(msg) } }
                 )
             }
         },
         confirmButton = {
             Button(
                 onClick = {
+                    val balance = (balanceResult as? AmountInput.Result.Valid)?.amount ?: return@Button
                     onConfirm(
                         Account(
                             name           = name.trim(),
                             colorIndex     = colorIndex,
-                            initialBalance = initialBalance.toDoubleOrNull() ?: 0.0
+                            initialBalance = balance
                         )
                     )
                 },
-                enabled = name.isNotBlank()
+                enabled = name.isNotBlank() && balanceError == null
             ) { Text("Create") }
         },
         dismissButton = {
@@ -793,8 +800,10 @@ private fun AddTransactionSheet(
 
             Button(
                 onClick = {
-                    val amt = amount.toDoubleOrNull()
-                    if (amt == null || amt <= 0.0) { amountError = "Enter a valid amount"; return@Button }
+                    val amt = when (val result = AmountInput.parse(amount)) {
+                        is AmountInput.Result.Valid   -> result.amount
+                        is AmountInput.Result.Invalid -> { amountError = result.message; return@Button }
+                    }
                     if (title.isBlank()) { titleError = "Description is required"; return@Button }
                     onSave(
                         Transaction(
@@ -985,8 +994,10 @@ private fun TransactionDetailSheet(
 
             Button(
                 onClick = {
-                    val amt = amount.toDoubleOrNull()
-                    if (amt == null || amt <= 0.0) { amountError = "Enter a valid amount"; return@Button }
+                    val amt = when (val result = AmountInput.parse(amount)) {
+                        is AmountInput.Result.Valid   -> result.amount
+                        is AmountInput.Result.Invalid -> { amountError = result.message; return@Button }
+                    }
                     if (title.isBlank()) { titleError = "Description is required"; return@Button }
                     onSave(
                         transaction.copy(

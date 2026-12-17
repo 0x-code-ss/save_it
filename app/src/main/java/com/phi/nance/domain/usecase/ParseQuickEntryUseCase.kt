@@ -1,5 +1,6 @@
 package com.phi.nance.domain.usecase
 
+import com.phi.nance.domain.model.AmountInput
 import com.phi.nance.domain.model.Category
 import com.phi.nance.domain.model.Money
 import com.phi.nance.domain.model.Transaction
@@ -83,8 +84,8 @@ class ParseQuickEntryUseCase {
     private fun fail(error: QuickEntryError) = Result.Failure(error)
 
     companion object {
-        /** Same upper limit the SMS/notification parser uses. */
-        val MAX_AMOUNT: BigDecimal = BigDecimal("9999999")
+        /** Same upper limit as every other amount field and the SMS/notification parser. */
+        val MAX_AMOUNT: BigDecimal = AmountInput.MAX_AMOUNT
 
         private val whitespace = Regex("""\s+""")
         private val numberPattern = Regex("""^-?\d+(?:\.\d+)?$""")
@@ -103,4 +104,5 @@ sealed class QuickEntryError(val message: String) {
         "Amount can't be more than %,d".format(ParseQuickEntryUseCase.MAX_AMOUNT.toLong())
     )
     data class UnknownCategory(val tag: String) : QuickEntryError("#$tag isn't a category")
+    data object SaveFailed : QuickEntryError("Couldn't save that, please try again")
 }
