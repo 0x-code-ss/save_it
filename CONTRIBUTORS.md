@@ -55,3 +55,4 @@ Add your entry at the bottom of the table using the format below. Do not modify 
 | Shlok Sangwan | [@shloksangwan](https://github.com/shloksangwan) | A home-screen widget that shows how much I have spent today and how much of my daily budget is left. |
 | Himanshi Yadav | [@yhimanshi](https://github.com/yhimanshi) | Expense splitting among friends or people |
 | Shashwat Kushwaha| [@SHASHWAT2208](https://github.com/SHASHWAT2208) | Add Recurring expense management to avoid unnecessary retabulation | 
+| Naman Agrawal | [@iec-bits](https://github.com/iec-bits) | A savings tracker that track spending, and monitor monthly savings against a budget. |
