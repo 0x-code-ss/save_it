@@ -86,6 +86,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phi.nance.R
 import com.phi.nance.domain.model.Account
+import com.phi.nance.domain.model.AmountInput
+import com.phi.nance.domain.model.errorOrNull
 import com.phi.nance.ui.components.EmptyTransactionsState
 import com.phi.nance.ui.components.QuickEntryBar
 import com.phi.nance.ui.components.SummaryCard
@@ -94,11 +96,11 @@ import com.phi.nance.ui.theme.CategoryColors
 import com.phi.nance.ui.theme.PhiBlue
 import com.phi.nance.ui.theme.PhiBlueAccent
 import com.phi.nance.ui.theme.PhiShimmer
+import com.phi.nance.ui.util.DatePattern
+import com.phi.nance.ui.util.formatAmountForInput
+import com.phi.nance.ui.util.formatDate
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import com.phi.nance.domain.model.Category
 import com.phi.nance.domain.model.Recurrence
 import com.phi.nance.domain.model.Transaction
@@ -184,7 +186,7 @@ fun HomeScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             val dateAlpha = 1f - (scrollBehavior.state.collapsedFraction * 2f).coerceIn(0f, 1f)
                             Text(
-                                text     = SimpleDateFormat("EEEE, d MMM", LocalLocale.current.platformLocale).format(Date()),
+                                text     = formatDate(System.currentTimeMillis(), DatePattern.FULL_WEEKDAY_DAY_MONTH, LocalLocale.current.platformLocale),
                                 style    = MaterialTheme.typography.labelLarge,
                                 color    = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.graphicsLayer { alpha = dateAlpha }
@@ -347,6 +349,7 @@ fun HomeScreen(
                 onValueChange     = viewModel::onQuickEntryChange,
                 onSubmit          = viewModel::submitQuickEntry,
                 error             = uiState.quickEntryError,
+                isSaving          = uiState.isSavingQuickEntry,
                 accounts          = uiState.accounts,
                 selectedAccountId = uiState.quickEntryAccountId,
                 onAccountSelected = viewModel::setQuickEntryAccount,
@@ -573,6 +576,8 @@ private fun AddAccountDialog(
     var selectedEmoji  by remember { mutableStateOf(accountEmojis.first()) }
     var colorIndex     by remember { mutableIntStateOf(existingCount % CategoryColors.size) }
     var initialBalance by remember { mutableStateOf("") }
+    val balanceResult = AmountInput.parseOptional(initialBalance)
+    val balanceError  = balanceResult.errorOrNull()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -638,22 +643,25 @@ private fun AddAccountDialog(
                     placeholder     = { Text("0.00") },
                     singleLine      = true,
                     modifier        = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError         = balanceError != null,
+                    supportingText  = balanceError?.let { msg -> { Text(msg) } }
                 )
             }
         },
         confirmButton = {
             Button(
                 onClick = {
+                    val balance = (balanceResult as? AmountInput.Result.Valid)?.amount ?: return@Button
                     onConfirm(
                         Account(
                             name           = name.trim(),
                             colorIndex     = colorIndex,
-                            initialBalance = initialBalance.toDoubleOrNull() ?: 0.0
+                            initialBalance = balance
                         )
                     )
                 },
-                enabled = name.isNotBlank()
+                enabled = name.isNotBlank() && balanceError == null
             ) { Text("Create") }
         },
         dismissButton = {
@@ -772,7 +780,7 @@ private fun AddTransactionSheet(
             Spacer(Modifier.height(4.dp))
 
             OutlinedTextField(
-                value         = SimpleDateFormat("d MMM yyyy", LocalLocale.current.platformLocale).format(Date(timestamp)),
+                value         = formatDate(timestamp, DatePattern.DAY_MONTH_YEAR, LocalLocale.current.platformLocale),
                 onValueChange = {},
                 readOnly      = true,
                 label         = { Text("Date") },
@@ -801,8 +809,10 @@ private fun AddTransactionSheet(
 
             Button(
                 onClick = {
-                    val amt = amount.toDoubleOrNull()
-                    if (amt == null || amt <= 0.0) { amountError = "Enter a valid amount"; return@Button }
+                    val amt = when (val result = AmountInput.parse(amount)) {
+                        is AmountInput.Result.Valid   -> result.amount
+                        is AmountInput.Result.Invalid -> { amountError = result.message; return@Button }
+                    }
                     if (title.isBlank()) { titleError = "Description is required"; return@Button }
                     onSave(
                         Transaction(
@@ -859,8 +869,7 @@ private fun TransactionDetailSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var amount       by remember { mutableStateOf(
-        if (transaction.amount % 1.0 == 0.0) transaction.amount.toLong().toString()
-        else "%.2f".format(transaction.amount)
+        formatAmountForInput(transaction.amount)
     ) }
     var title        by remember { mutableStateOf(transaction.title) }
     var note         by remember { mutableStateOf(transaction.note) }
@@ -969,7 +978,7 @@ private fun TransactionDetailSheet(
             }
 
             OutlinedTextField(
-                value         = SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(timestamp)),
+                value         = formatDate(timestamp, DatePattern.DAY_MONTH_YEAR),
                 onValueChange = {},
                 readOnly      = true,
                 label         = { Text("Date") },
@@ -994,8 +1003,10 @@ private fun TransactionDetailSheet(
 
             Button(
                 onClick = {
-                    val amt = amount.toDoubleOrNull()
-                    if (amt == null || amt <= 0.0) { amountError = "Enter a valid amount"; return@Button }
+                    val amt = when (val result = AmountInput.parse(amount)) {
+                        is AmountInput.Result.Valid   -> result.amount
+                        is AmountInput.Result.Invalid -> { amountError = result.message; return@Button }
+                    }
                     if (title.isBlank()) { titleError = "Description is required"; return@Button }
                     onSave(
                         transaction.copy(

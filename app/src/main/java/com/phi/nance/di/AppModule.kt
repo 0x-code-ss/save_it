@@ -18,6 +18,7 @@ import com.phi.nance.domain.usecase.GetFriendsUseCase
 import com.phi.nance.domain.usecase.GetTransactionsUseCase
 import com.phi.nance.domain.usecase.ParseQuickEntryUseCase
 import com.phi.nance.domain.usecase.SettleFriendDebtUseCase
+import com.phi.nance.domain.usecase.SubmitQuickEntryUseCase
 import com.phi.nance.domain.usecase.UpdateTransactionUseCase
 import com.phi.nance.ui.screens.add.AddTransactionViewModel
 import com.phi.nance.ui.screens.analytics.AnalyticsViewModel
@@ -43,6 +44,7 @@ val appModule = module {
     factory { ParseQuickEntryUseCase() }
     factory { FilterTransactionsUseCase() }
     factory { AddTransactionUseCase(get()) }
+    factory { SubmitQuickEntryUseCase(get(), get()) }
     factory { DeleteTransactionUseCase(get()) }
     factory { UpdateTransactionUseCase(get()) }
     factory { GetTransactionsUseCase(get()) }
