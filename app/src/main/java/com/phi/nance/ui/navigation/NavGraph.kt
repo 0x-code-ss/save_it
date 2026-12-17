@@ -171,10 +171,13 @@ fun NavGraph() {
                 }
                 composable<Screen.Home> {
                     HomeScreen(
-                        onNavigateToSettings = { navController.navigate(Screen.Settings) }
+                        onNavigateToSettings = { navController.navigate(Screen.Settings) },
+                        onNavigateToTransactions = { navController.navigate(Screen.Transactions) }
                     )
                 }
-                composable<Screen.Transactions>   { TransactionsScreen() }
+                composable<Screen.Transactions>   {
+                    TransactionsScreen(onBack = { navController.popBackStack() })
+                }
                 composable<Screen.Analytics>      { AnalyticsScreen() }
                 composable<Screen.Friends>        { FriendsScreen(onRegisterFabAction = {}) }
                 composable<Screen.Settings>(
