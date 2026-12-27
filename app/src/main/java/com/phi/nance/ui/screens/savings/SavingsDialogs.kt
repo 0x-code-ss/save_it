@@ -27,7 +27,6 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,7 +61,8 @@ internal fun GoalEditorDialog(
         mutableStateOf(goal?.let { formatAmountForInput(it.targetAmount.toDouble()) } ?: "")
     }
     var targetDate by rememberSaveable(key) { mutableStateOf(goal?.targetDate) }
-    var showDatePicker by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable(key) { mutableStateOf(false) }
+    var pickerInitialUtcMillis by rememberSaveable(key) { mutableStateOf<Long?>(null) }
 
     val locale = LocalLocale.current.platformLocale
 
@@ -114,7 +114,14 @@ internal fun GoalEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { showDatePicker = true },
+                        onClick = {
+                            if (!isSaving) {
+                                pickerInitialUtcMillis = localMillisToUtcDatePickerMillis(
+                                    targetDate ?: System.currentTimeMillis()
+                                )
+                                showDatePicker = true
+                            }
+                        },
                         enabled = !isSaving,
                         modifier = Modifier.weight(1f)
                     ) {
@@ -157,7 +164,7 @@ internal fun GoalEditorDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(name, targetAmount, targetDate) },
+                onClick = { if (!isSaving) onSave(name, targetAmount, targetDate) },
                 enabled = !isSaving
             ) {
                 Text(if (isSaving) "Saving..." else "Save")
@@ -165,7 +172,7 @@ internal fun GoalEditorDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDismiss,
+                onClick = { if (!isSaving) onDismiss() },
                 enabled = !isSaving
             ) {
                 Text("Cancel")
@@ -173,13 +180,16 @@ internal fun GoalEditorDialog(
         }
     )
 
-    if (showDatePicker) {
-        val initialUtcMillis = remember(targetDate) {
-            localMillisToUtcDatePickerMillis(targetDate ?: System.currentTimeMillis())
-        }
+    if (showDatePicker && !isSaving) {
+        val initialUtcMillis = pickerInitialUtcMillis ?: localMillisToUtcDatePickerMillis(
+            targetDate ?: System.currentTimeMillis()
+        )
         val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialUtcMillis)
         DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
+            onDismissRequest = {
+                showDatePicker = false
+                pickerInitialUtcMillis = null
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -188,11 +198,17 @@ internal fun GoalEditorDialog(
                             onClearError()
                         }
                         showDatePicker = false
+                        pickerInitialUtcMillis = null
                     }
                 ) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(
+                    onClick = {
+                        showDatePicker = false
+                        pickerInitialUtcMillis = null
+                    }
+                ) { Text("Cancel") }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -276,7 +292,7 @@ internal fun ContributionEditorDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(amount, note) },
+                onClick = { if (!isSaving) onSave(amount, note) },
                 enabled = !isSaving
             ) {
                 Text(if (isSaving) "Saving..." else "Save")
@@ -284,7 +300,7 @@ internal fun ContributionEditorDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDismiss,
+                onClick = { if (!isSaving) onDismiss() },
                 enabled = !isSaving
             ) {
                 Text("Cancel")
@@ -332,7 +348,7 @@ internal fun DeleteGoalDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = onConfirm,
+                onClick = { if (!isSaving) onConfirm() },
                 enabled = !isSaving
             ) {
                 Text(
@@ -343,7 +359,7 @@ internal fun DeleteGoalDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDismiss,
+                onClick = { if (!isSaving) onDismiss() },
                 enabled = !isSaving
             ) {
                 Text("Cancel")
@@ -386,7 +402,7 @@ internal fun DeleteContributionDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = onConfirm,
+                onClick = { if (!isSaving) onConfirm() },
                 enabled = !isSaving
             ) {
                 Text(
@@ -397,7 +413,7 @@ internal fun DeleteContributionDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDismiss,
+                onClick = { if (!isSaving) onDismiss() },
                 enabled = !isSaving
             ) {
                 Text("Cancel")

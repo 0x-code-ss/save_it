@@ -31,6 +31,12 @@ import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.TimeZone
 
+sealed interface SavingsGoalsDialog {
+    data class GoalEditor(val goalId: Long? = null) : SavingsGoalsDialog
+    data class ContributionEditor(val goalId: Long) : SavingsGoalsDialog
+    data class DeleteGoal(val goalId: Long) : SavingsGoalsDialog
+}
+
 data class SavingsGoalsUiState(
     val goals: List<SavingsGoalProgress> = emptyList(),
     val totalTarget: Money = Money.ZERO,
@@ -42,7 +48,8 @@ data class SavingsGoalsUiState(
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val loadError: String? = null,
-    val actionError: String? = null
+    val actionError: String? = null,
+    val activeDialog: SavingsGoalsDialog? = null
 )
 
 /**
@@ -136,11 +143,45 @@ class SavingsGoalsViewModel(
                 _uiState.update { current ->
                     loaded.copy(
                         isSaving = current.isSaving,
-                        actionError = current.actionError
+                        actionError = current.actionError,
+                        activeDialog = current.activeDialog
                     )
                 }
             }
         }
+    }
+
+    fun openCreateGoalDialog() {
+        if (_uiState.value.isSaving) return
+        _uiState.update {
+            it.copy(activeDialog = SavingsGoalsDialog.GoalEditor(null), actionError = null)
+        }
+    }
+
+    fun openEditGoalDialog(goalId: Long) {
+        if (_uiState.value.isSaving) return
+        _uiState.update {
+            it.copy(activeDialog = SavingsGoalsDialog.GoalEditor(goalId), actionError = null)
+        }
+    }
+
+    fun openContributionDialog(goalId: Long) {
+        if (_uiState.value.isSaving) return
+        _uiState.update {
+            it.copy(activeDialog = SavingsGoalsDialog.ContributionEditor(goalId), actionError = null)
+        }
+    }
+
+    fun openDeleteGoalDialog(goalId: Long) {
+        if (_uiState.value.isSaving) return
+        _uiState.update {
+            it.copy(activeDialog = SavingsGoalsDialog.DeleteGoal(goalId), actionError = null)
+        }
+    }
+
+    fun dismissDialog() {
+        if (_uiState.value.isSaving) return
+        _uiState.update { it.copy(activeDialog = null, actionError = null) }
     }
 
     fun retry() {
@@ -195,15 +236,24 @@ class SavingsGoalsViewModel(
                     updateGoalUseCase(goal)
                 }
                 when (result) {
-                    is SavingsGoalResult.Saved -> onSaved()
+                    is SavingsGoalResult.Saved -> {
+                        _uiState.update {
+                            it.copy(activeDialog = null, isSaving = false, actionError = null)
+                        }
+                        onSaved()
+                    }
                     is SavingsGoalResult.Rejected -> {
-                        _uiState.update { it.copy(actionError = result.error.message) }
+                        _uiState.update {
+                            it.copy(isSaving = false, actionError = result.error.message)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(actionError = SavingsGoalError.SaveFailed.message) }
+                _uiState.update {
+                    it.copy(isSaving = false, actionError = SavingsGoalError.SaveFailed.message)
+                }
             } finally {
                 _uiState.update { it.copy(isSaving = false) }
             }
@@ -218,14 +268,24 @@ class SavingsGoalsViewModel(
         viewModelScope.launch {
             try {
                 if (deleteGoalUseCase(goalId)) {
+                    _uiState.update {
+                        it.copy(activeDialog = null, isSaving = false, actionError = null)
+                    }
                     onDeleted()
                 } else {
-                    _uiState.update { it.copy(actionError = SavingsGoalError.NotFound.message) }
+                    _uiState.update {
+                        it.copy(isSaving = false, actionError = SavingsGoalError.NotFound.message)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(actionError = "Couldn't delete the savings goal, please try again") }
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        actionError = "Couldn't delete the savings goal, please try again"
+                    )
+                }
             } finally {
                 _uiState.update { it.copy(isSaving = false) }
             }
@@ -258,16 +318,26 @@ class SavingsGoalsViewModel(
         viewModelScope.launch {
             try {
                 when (val result = addContributionUseCase(contribution)) {
-                    is SavingsContributionResult.Saved -> onSaved()
+                    is SavingsContributionResult.Saved -> {
+                        _uiState.update {
+                            it.copy(activeDialog = null, isSaving = false, actionError = null)
+                        }
+                        onSaved()
+                    }
                     is SavingsContributionResult.Rejected -> {
-                        _uiState.update { it.copy(actionError = result.error.message) }
+                        _uiState.update {
+                            it.copy(isSaving = false, actionError = result.error.message)
+                        }
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(actionError = "Couldn't save the contribution, please try again")
+                    it.copy(
+                        isSaving = false,
+                        actionError = "Couldn't save the contribution, please try again"
+                    )
                 }
             } finally {
                 _uiState.update { it.copy(isSaving = false) }

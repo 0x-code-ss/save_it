@@ -237,4 +237,66 @@ class SavingsGoalsViewModelTest {
 
         assertEquals(utcMidnight, localMillisToUtcDatePickerMillis(localEnd))
     }
+
+    @Test
+    fun `in-flight goal and contribution saves block duplicate submissions and close dialog cleanly via state`() = runTest {
+        viewModel.openCreateGoalDialog()
+        assertEquals(SavingsGoalsDialog.GoalEditor(null), viewModel.uiState.value.activeDialog)
+
+        val goalGate = CompletableDeferred<Unit>()
+        var createCalls = 0
+        repository.createGoalHook = {
+            createCalls += 1
+            goalGate.await()
+        }
+
+        // No UI callback needed — ViewModel closes activeDialog via UiState so rotation never strands the dialog.
+        viewModel.saveGoal("Monitor", "18000", targetDate = 9_000L)
+        assertTrue(viewModel.uiState.value.isSaving)
+        assertEquals(SavingsGoalsDialog.GoalEditor(null), viewModel.uiState.value.activeDialog)
+
+        // Dismiss and duplicate submissions during in-flight save are both ignored.
+        viewModel.dismissDialog()
+        viewModel.saveGoal("Monitor Duplicate", "18000", targetDate = 9_000L)
+        assertEquals(1, createCalls)
+        assertEquals(SavingsGoalsDialog.GoalEditor(null), viewModel.uiState.value.activeDialog)
+
+        goalGate.complete(Unit)
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertNull(viewModel.uiState.value.activeDialog)
+        val createdId = viewModel.uiState.value.goals.single().goal.id
+
+        // Verify the same atomic lock and auto-close behavior for contributions.
+        viewModel.openContributionDialog(createdId)
+        assertEquals(SavingsGoalsDialog.ContributionEditor(createdId), viewModel.uiState.value.activeDialog)
+
+        val contribGate = CompletableDeferred<Unit>()
+        var contribCalls = 0
+        repository.addContributionHook = {
+            contribCalls += 1
+            contribGate.await()
+        }
+
+        viewModel.addContribution(createdId, "2500", "First deposit")
+        assertTrue(viewModel.uiState.value.isSaving)
+        viewModel.addContribution(createdId, "2500", "Duplicate deposit")
+        assertEquals(1, contribCalls)
+
+        contribGate.complete(Unit)
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertNull(viewModel.uiState.value.activeDialog)
+        assertEquals(Money.of(BigDecimal("2500")), viewModel.uiState.value.totalSaved)
+    }
+
+    @Test
+    fun `rejected goal save keeps dialog open with error and unlocks saving`() = runTest {
+        viewModel.openCreateGoalDialog()
+        repository.createGoalHook = { throw IllegalStateException("Disk full") }
+
+        viewModel.saveGoal("Backup", "5000", null)
+
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertEquals(SavingsGoalsDialog.GoalEditor(null), viewModel.uiState.value.activeDialog)
+        assertEquals(SavingsGoalError.SaveFailed.message, viewModel.uiState.value.actionError)
+    }
 }

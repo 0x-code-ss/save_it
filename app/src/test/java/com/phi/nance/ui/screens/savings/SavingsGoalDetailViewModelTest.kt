@@ -189,4 +189,37 @@ class SavingsGoalDetailViewModelTest {
         assertEquals(1, viewModel.uiState.value.progress!!.contributions.size)
         assertEquals(Money.of(BigDecimal("1500")), viewModel.uiState.value.progress!!.savedAmount)
     }
+
+    @Test
+    fun `in-flight goal edit closes detail dialog via state and goal deletion emits navigation flag`() = runTest {
+        viewModel.openEditGoalDialog()
+        assertEquals(SavingsGoalDetailDialog.EditGoal, viewModel.uiState.value.activeDialog)
+
+        val gate = CompletableDeferred<Unit>()
+        var updateCalls = 0
+        repository.updateGoalHook = {
+            updateCalls += 1
+            gate.await()
+        }
+
+        viewModel.updateGoal("Phone Pro", "12000", targetDate = 8_000L)
+        assertTrue(viewModel.uiState.value.isSaving)
+        viewModel.dismissDialog()
+        viewModel.updateGoal("Phone Pro Duplicate", "12000", targetDate = 8_000L)
+        assertEquals(1, updateCalls)
+        assertEquals(SavingsGoalDetailDialog.EditGoal, viewModel.uiState.value.activeDialog)
+
+        gate.complete(Unit)
+        assertFalse(viewModel.uiState.value.isSaving)
+        assertNull(viewModel.uiState.value.activeDialog)
+        assertEquals("Phone Pro", viewModel.uiState.value.progress!!.goal.name)
+
+        viewModel.openDeleteGoalDialog()
+        assertEquals(SavingsGoalDetailDialog.DeleteGoal, viewModel.uiState.value.activeDialog)
+        viewModel.deleteGoal()
+        assertNull(viewModel.uiState.value.activeDialog)
+        assertTrue(viewModel.uiState.value.navigateBackAfterDelete)
+        viewModel.consumeNavigateBack()
+        assertFalse(viewModel.uiState.value.navigateBackAfterDelete)
+    }
 }

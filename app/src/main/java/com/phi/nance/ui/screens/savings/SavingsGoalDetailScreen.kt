@@ -31,10 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
@@ -71,18 +69,20 @@ fun SavingsGoalDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val progress = state.progress
+    val activeDialog = state.activeDialog
 
-    var showEditGoal by rememberSaveable(goalId) { mutableStateOf(false) }
-    var showDeleteGoal by rememberSaveable(goalId) { mutableStateOf(false) }
-    var showContributionEditor by rememberSaveable(goalId) { mutableStateOf(false) }
-    var editingContributionId by rememberSaveable(goalId) { mutableStateOf<Long?>(null) }
-    var deletingContributionId by rememberSaveable(goalId) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(state.navigateBackAfterDelete) {
+        if (state.navigateBackAfterDelete) {
+            viewModel.consumeNavigateBack()
+            onBack()
+        }
+    }
 
     val contributions = progress?.contributions.orEmpty()
-    val editingContribution = editingContributionId?.let { id ->
+    val editingContribution = (activeDialog as? SavingsGoalDetailDialog.ContributionEditor)?.contributionId?.let { id ->
         contributions.firstOrNull { it.id == id }
     }
-    val deletingContribution = deletingContributionId?.let { id ->
+    val deletingContribution = (activeDialog as? SavingsGoalDetailDialog.DeleteContribution)?.contributionId?.let { id ->
         contributions.firstOrNull { it.id == id }
     }
 
@@ -127,10 +127,7 @@ fun SavingsGoalDetailScreen(
                         )
                         if (progress != null) {
                             IconButton(
-                                onClick = {
-                                    viewModel.clearActionError()
-                                    showEditGoal = true
-                                },
+                                onClick = viewModel::openEditGoalDialog,
                                 enabled = !state.isSaving
                             ) {
                                 Icon(
@@ -140,10 +137,7 @@ fun SavingsGoalDetailScreen(
                                 )
                             }
                             IconButton(
-                                onClick = {
-                                    viewModel.clearActionError()
-                                    showDeleteGoal = true
-                                },
+                                onClick = viewModel::openDeleteGoalDialog,
                                 enabled = !state.isSaving
                             ) {
                                 Icon(
@@ -222,11 +216,7 @@ fun SavingsGoalDetailScreen(
                                 progress = progress,
                                 currency = state.currency,
                                 enabled = !state.isSaving,
-                                onAddContribution = {
-                                    viewModel.clearActionError()
-                                    editingContributionId = null
-                                    showContributionEditor = true
-                                }
+                                onAddContribution = { viewModel.openContributionDialog(null) }
                             )
                         }
 
@@ -281,15 +271,8 @@ fun SavingsGoalDetailScreen(
                                     contribution = contribution,
                                     currency = state.currency,
                                     enabled = !state.isSaving,
-                                    onEdit = {
-                                        viewModel.clearActionError()
-                                        editingContributionId = contribution.id
-                                        showContributionEditor = true
-                                    },
-                                    onDelete = {
-                                        viewModel.clearActionError()
-                                        deletingContributionId = contribution.id
-                                    }
+                                    onEdit = { viewModel.openContributionDialog(contribution.id) },
+                                    onDelete = { viewModel.openDeleteContributionDialog(contribution.id) }
                                 )
                             }
                         }
@@ -298,71 +281,52 @@ fun SavingsGoalDetailScreen(
             }
         }
 
-        if (showEditGoal && progress != null) {
+        if (activeDialog is SavingsGoalDetailDialog.EditGoal && progress != null) {
             GoalEditorDialog(
                 goal = progress.goal,
                 currency = state.currency,
                 isSaving = state.isSaving,
                 error = state.actionError,
-                onDismiss = {
-                    showEditGoal = false
-                    viewModel.clearActionError()
-                },
+                onDismiss = viewModel::dismissDialog,
                 onClearError = viewModel::clearActionError,
                 onSave = { name, amountText, targetDate ->
                     viewModel.updateGoal(
                         name = name,
                         targetAmountText = amountText,
-                        targetDate = targetDate,
-                        onSaved = { showEditGoal = false }
+                        targetDate = targetDate
                     )
                 }
             )
         }
 
-        if (showDeleteGoal && progress != null) {
+        if (activeDialog is SavingsGoalDetailDialog.DeleteGoal && progress != null) {
             DeleteGoalDialog(
                 goal = progress.goal,
                 contributionCount = contributions.size,
                 isSaving = state.isSaving,
                 error = state.actionError,
-                onDismiss = {
-                    showDeleteGoal = false
-                    viewModel.clearActionError()
-                },
-                onConfirm = {
-                    viewModel.deleteGoal(
-                        onDeleted = {
-                            showDeleteGoal = false
-                            onBack()
-                        }
-                    )
-                }
+                onDismiss = viewModel::dismissDialog,
+                onConfirm = { viewModel.deleteGoal() }
             )
         }
 
-        if (showContributionEditor && progress != null && (editingContributionId == null || editingContribution != null)) {
+        if (activeDialog is SavingsGoalDetailDialog.ContributionEditor &&
+            progress != null &&
+            (activeDialog.contributionId == null || editingContribution != null)
+        ) {
             ContributionEditorDialog(
                 goalName = progress.goal.name,
                 contribution = editingContribution,
                 currency = state.currency,
                 isSaving = state.isSaving,
                 error = state.actionError,
-                onDismiss = {
-                    showContributionEditor = false
-                    editingContributionId = null
-                    viewModel.clearActionError()
-                },
+                onDismiss = viewModel::dismissDialog,
                 onClearError = viewModel::clearActionError,
                 onSave = { amountText, note ->
                     viewModel.saveContribution(
                         amountText = amountText,
                         note = note,
-                        existingContribution = editingContribution,
-                        onSaved = {
-                            showContributionEditor = false
-                            editingContributionId = null
-                        }
+                        existingContribution = editingContribution
                     )
                 }
             )
@@ -374,16 +338,8 @@ fun SavingsGoalDetailScreen(
                 currency = state.currency,
                 isSaving = state.isSaving,
                 error = state.actionError,
-                onDismiss = {
-                    deletingContributionId = null
-                    viewModel.clearActionError()
-                },
-                onConfirm = {
-                    viewModel.deleteContribution(
-                        contributionId = contribution.id,
-                        onDeleted = { deletingContributionId = null }
-                    )
-                }
+                onDismiss = viewModel::dismissDialog,
+                onConfirm = { viewModel.deleteContribution(contribution.id) }
             )
         }
     }

@@ -36,6 +36,7 @@ internal class InMemorySavingsGoalRepository : SavingsGoalRepository {
     private val contributions = MutableStateFlow<List<SavingsContribution>>(emptyList())
 
     var createGoalHook: (suspend () -> Unit)? = null
+    var updateGoalHook: (suspend () -> Unit)? = null
     var addContributionHook: (suspend () -> Unit)? = null
 
     override fun observeGoals(): Flow<List<SavingsGoal>> = goals
@@ -54,6 +55,7 @@ internal class InMemorySavingsGoalRepository : SavingsGoalRepository {
     }
 
     override suspend fun updateGoal(goal: SavingsGoal): Boolean {
+        updateGoalHook?.invoke()
         if (goals.value.none { it.id == goal.id }) return false
         goals.value = goals.value.map { if (it.id == goal.id) goal else it }
         return true
