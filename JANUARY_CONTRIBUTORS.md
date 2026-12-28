@@ -20,6 +20,7 @@ Whether you're joining us for the first time or returning from December, we're e
 |------|-----------------|------------------|-----------------------|
 | Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Quick Transaction Entry | Allow users to save frequently used transactions as shortcuts. |
 | Sameer | [@s4meer-dev](https://github.com/s4meer-dev) | Calendar View | Show each day's total spend or a color shade inside the date cell instead of just a dot, so you can easily see heavy-spending days and zero-spend days without tapping every date. |
+| Jahnvi | [@jahnvibist-bit](https://github.com/jahnvibist-bit) | Home Dashboard|I feel the home dashboard is good but looks a little cluttered. it can just show today's budget, today's spending and the remaining monthly balance, along with a spending meter to show how much of the daily budget has been used. the last 7 days section can be accessed through history by selecting the required date range. history, stats and friends can be placed as three buttons in the footer, with a plus button above them that opens a small popup to enter the item name, category and price. this would make the dashboard look cleaner, more organized and easier to use. |
 | Krish Kinger | [@KRISHH-33](https://github.com/KRISHH-33) | Quick Entry | Give `#category` tags autocomplete suggestions as the user types, and a quick typo fallback so that unrecognized tags don't silently go into other. |
 ---
 
