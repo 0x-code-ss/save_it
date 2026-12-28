@@ -24,6 +24,6 @@ Whether you're joining us for the first time or returning from December, we're e
 
 ## 🌟 Previous Contributors
 
-- [December Contributors — Phase 1](./CONTRIBUTORS.md)
+- [December Contributors — Phase 1](./DECEMBER_CONTRIBUTORS.md)
 
 Thank you for being a part of save_it! 💙
