@@ -20,6 +20,7 @@ Whether you're joining us for the first time or returning from December, we're e
 |------|-----------------|------------------|-----------------------|
 | Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Quick Transaction Entry | Allow users to save frequently used transactions as shortcuts. |
 | Sameer | [@s4meer-dev](https://github.com/s4meer-dev) | Calendar View | Show each day's total spend or a color shade inside the date cell instead of just a dot, so you can easily see heavy-spending days and zero-spend days without tapping every date. |
+| Pravin G | [@PRAVIN-952006](https://github.com/PRAVIN-952006) | Transaction History | In transaction history its now more of boxes and reducing the look instead have neat dropdown menu for each category... |
 
 ---
 
