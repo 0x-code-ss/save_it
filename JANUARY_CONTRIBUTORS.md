@@ -19,6 +19,7 @@ Whether you're joining us for the first time or returning from December, we're e
 | Name | GitHub Username | Existing Feature | Suggested Improvement |
 |------|-----------------|------------------|-----------------------|
 | Ronak Goyal (Mentor) | [@ronakgoyal1](https://github.com/ronakgoyal1) | Quick Transaction Entry | Allow users to save frequently used transactions as shortcuts. |
+| Sameer | [@s4meer-dev](https://github.com/s4meer-dev) | Calendar View | Show each day's total spend or a color shade inside the date cell instead of just a dot, so you can easily see heavy-spending days and zero-spend days without tapping every date. |
 
 ---
 
