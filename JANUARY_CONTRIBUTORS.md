@@ -23,7 +23,7 @@ Whether you're joining us for the first time or returning from December, we're e
 | Pravin G | [@PRAVIN-952006](https://github.com/PRAVIN-952006) | Transaction History | In transaction history its now more of boxes and reducing the look instead have neat dropdown menu for each category... |
 | Jahnvi | [@jahnvibist-bit](https://github.com/jahnvibist-bit) | Home Dashboard|I feel the home dashboard is good but looks a little cluttered. it can just show today's budget, today's spending and the remaining monthly balance, along with a spending meter to show how much of the daily budget has been used. the last 7 days section can be accessed through history by selecting the required date range. history, stats and friends can be placed as three buttons in the footer, with a plus button above them that opens a small popup to enter the item name, category and price. this would make the dashboard look cleaner, more organized and easier to use. |
 | Krish Kinger | [@KRISHH-33](https://github.com/KRISHH-33) | Quick Entry | Give `#category` tags autocomplete suggestions as the user types, and a quick typo fallback so that unrecognized tags don't silently go into other. |
-| Riddhi Lahoti | [@riddhilahoti-12](https://github.com/riddhilahoti-12) | Spending Caps | keep a track of all expenses , plan strategy to cut-down where not requires,plan budget buys and balance between needs and wants |
+| Riddhi Lahoti | [@riddhilahoti-12](https://github.com/riddhilahoti-12) | Spending Caps | Add a smart safety brake that spots unusually fast spending, pauses runaway loops, and automatically switches non-urgent tasks to a cheaper model so your budget lasts without breaking your app|
 ---
 
 ## 🌟 Previous Contributors
