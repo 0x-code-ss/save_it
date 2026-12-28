@@ -1,216 +1,112 @@
 # save_it
 
-[![Android CI](https://github.com/opencodeiiita/save_it/actions/workflows/android-ci.yml/badge.svg)](https://github.com/opencodeiiita/save_it/actions/workflows/android-ci.yml)
+[![Android CI](https://github.com/opencodeiiita/save_it/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/opencodeiiita/save_it/actions/workflows/android-ci.yml)
 
-<p align="center">
-  <img src="design-submissions/app-icon/sameergera-pro/save_it-icon.png" alt="save_it App Icon" width="140" />
-</p>
+**Track spending, set budgets and save for a goal on Android.** Built with Kotlin and Jetpack Compose for OpenCode’26 at IIIT Allahabad.
 
-**Track smarter. Spend better. Save more.**
+[Install the app](#run-save_it) · [Contribute in January](#january-onboarding) · [Browse issues](https://github.com/opencodeiiita/save_it/issues) · [Meet the contributors](#contributors)
 
-save_it is an open-source Android personal finance application designed to make expense tracking fast, intuitive, and effortless.
+## Record an expense in one line
 
-Built with Kotlin and Jetpack Compose, the application aims to simplify everyday money management without overwhelming users with complicated interfaces.
+Type `120 pizza #food` into Quick Entry and submit. With INR selected, save_it records a ₹120 expense named **pizza** under **Food**. You can then find it in History or open the day in Calendar.
 
-Developed as part of **OpenCode'26 | GeekHaven, IIIT Allahabad**.
+| Quick Entry | Result |
+| --- | --- |
+| `250 cab #transport` | ₹250 expense under Transport |
+| `500 shopping` | ₹500 expense under Other when no category is supplied |
 
----
+## Inside the app
 
-## Overview
+| Home | Transaction history | Calendar | Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="./testing-reports/assets/Aarav471471/home-dark.png" alt="Home dashboard in dark mode" width="185"> | <img src="./testing-reports/assets/Aarav471471/history-list.png" alt="Transaction list with filters" width="185"> | <img src="./testing-reports/assets/Aarav471471/calendar-view.png" alt="Calendar with a selected day" width="185"> | <img src="./testing-reports/assets/Aarav471471/settings-light.png" alt="Currency and theme settings in light mode" width="185"> |
 
-Managing personal finances shouldn't feel like a tedious task. save_it focuses on frictionless expense tracking, allowing users to record transactions with a simple text input.
+Screenshots from [@Aarav471471’s testing report](./testing-reports/Aarav471471.md).
 
-For example:
+| What you want to do | Where to go |
+| --- | --- |
+| See income and spending for the day, month or year | Switch periods on Home and filter by account. |
+| Find a payment | Search History, filter transactions or browse Calendar by date. |
+| Keep spending within a limit | Set a monthly budget, track individual categories and review spending caps. |
+| Compare two periods | Open spending trends to see how your expenses changed. |
+| Save for a purchase | Create a savings goal, add contributions and follow progress toward the target. |
+| Remember who owes whom | Record IOUs with friends and review outstanding balances. |
+| Personalise the app | Choose a currency, theme and accent colour in Settings. |
 
-`120 pizza #food`
+## Run save_it
 
-The application identifies the amount, transaction description, and category through its quick-entry parser.
+### Try a debug APK
 
-Our vision is to evolve save_it into a comprehensive, intelligent and privacy-conscious personal finance application.
+1. Sign in to GitHub and open [Android CI runs on main](https://github.com/opencodeiiita/save_it/actions/workflows/android-ci.yml?query=branch%3Amain).
+2. Choose a successful run with an available `app-debug-apk` artifact. Check the commit if you need a specific change.
+3. Download the artifact and extract the ZIP once. Open `app-debug.apk` on your Android device or drag it onto a running emulator.
 
-## Current Features
+These builds are for testing. Use sample data. If the artifact has expired, choose a newer successful run or build locally.
 
-- **Quick Expense Entry:** Record expenses using simple text commands.
-- **Transaction Management:** Add, view and delete income and expense records.
-- **Expense Categories:** Organize transactions into meaningful categories.
-- **Home Dashboard:** View financial summaries and recent transactions.
-- **Calendar View:** Explore daily transactions through an interactive calendar.
-- **Expense Analytics:** Visualize spending across different categories.
-- **Theme Customization:** Light, dark and system-based themes.
-- **Currency Preferences:** Customize your preferred currency.
-- **Local Storage:** Store financial data locally using Room Database.
+### Build from source
 
-## Project Roadmap
+Start with the [installation guide](./Installation.md) for Android Studio, SDK setup and troubleshooting. The project compiles against Android SDK 36. The local guide uses JDK 21 and the [CI workflow](./.github/workflows/android-ci.yml) uses Temurin 17. Use the included Gradle wrapper.
 
-During OpenCode'26, we aim to introduce the following features and improvements:
+To build the project directly, run the following commands. If you plan to contribute, fork the repository first and clone your fork instead.
 
-- [ ] Modern and intuitive UI/UX
-- [ ] Transaction editing, searching and filtering
-- [ ] Monthly and category-wise budgeting
-- [ ] Advanced spending analytics
-- [ ] Savings goals and progress tracking
-- [ ] Recurring expense management
-- [ ] SMS-based transaction detection
-- [ ] AI-assisted expense categorization
-- [ ] Expense splitting and settlement management
-- [ ] Android home-screen widgets
-- [x] Automated testing and CI
-- [ ] Improved accessibility and performance
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Language | Kotlin |
-| User Interface | Jetpack Compose + Material 3 |
-| Architecture | MVVM + Clean Architecture |
-| State Management | ViewModel + StateFlow |
-| Navigation | Compose Navigation 2.8 |
-| Dependency Injection | Koin 4.x |
-| Local Database | Room + KSP |
-| Preferences | DataStore Preferences |
-| Build System | Gradle Kotlin DSL |
-
-## Getting Started
-
-### Prerequisites
-
-- Android Studio
-- Android SDK
-- Compatible JDK
-- Git
-- Android emulator or physical Android device
-
-### Installation
-
-1. Fork this repository.
-2. Clone your fork to your local machine.
-3. Open the project in Android Studio.
-4. Allow Gradle to synchronize and download the required dependencies.
-5. Configure an Android emulator or connect a physical device.
-6. Build and run the application.
-
-For detailed setup instructions, prerequisites, build steps, and troubleshooting, see the **[Installation Guide](Installation.md)**.
-
-## Project Architecture
-
-save_it follows MVVM and Clean Architecture principles, separating the application into three major layers.
-
-- **UI Layer:** Handles screens, user interactions, navigation and UI state.
-- **Domain Layer:** Contains business logic, domain models, repository interfaces and use cases.
-- **Data Layer:** Handles database operations, repository implementations and user preferences.
-
-Dependency injection is managed using Koin, while reactive state management is implemented through Kotlin StateFlow.
-
-## Project Structure
-
-```
-app/src/main/java/com/phi/nance/
-├── PhiNanceApp.kt
-├── MainActivity.kt
-├── domain/
-│   ├── model/
-│   ├── repository/
-│   └── usecase/
-├── data/
-│   ├── local/
-│   │   ├── entity/
-│   │   ├── dao/
-│   │   └── AppDatabase.kt
-│   ├── datastore/
-│   └── repository/
-├── di/
-│   ├── AppModule.kt
-│   └── DatabaseModule.kt
-└── ui/
-    ├── theme/
-    ├── navigation/
-    ├── components/
-    └── screens/
-        ├── home/
-        ├── transactions/
-        ├── analytics/
-        ├── settings/
-        └── add/
+```sh
+git clone https://github.com/opencodeiiita/save_it.git
+cd save_it
 ```
 
-## Technical Design
+Open the project root in Android Studio, let Gradle sync, select an emulator or connected device and run the **app** configuration.
 
-### Quick Entry Parser
+| Task | macOS / Linux | Windows PowerShell |
+| --- | --- | --- |
+| Run unit tests | `./gradlew testDebugUnitTest` | `.\gradlew.bat testDebugUnitTest` |
+| Build the debug APK | `./gradlew assembleDebug` | `.\gradlew.bat assembleDebug` |
 
-The quick-entry parser processes an amount, transaction description and optional category.
+If the wrapper lacks execute permission on macOS or Linux, run `chmod +x gradlew` once. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-Examples:
+## January onboarding
 
-| Input | Transaction |
-|---|---|
-| `120 pizza #food` | Food expense |
-| `250 cab #transport` | Transport expense |
-| `500 shopping` | Uncategorized expense |
-| `-1000 salary #income` | Income |
+**OpenCode’26 · Phase 2 · 10 points · Open to all**
 
-Transactions without a specified category default to `Category.OTHER`.
+New here? Contributed in December? Both groups can earn the January onboarding points once. This task only edits Markdown, so you can complete it without installing Android Studio.
 
-### Navigation
+1. Find the January onboarding issue in [Issues](https://github.com/opencodeiiita/save_it/issues). Start after the project’s Discord announcement. No assignment is needed for this task.
+2. Fork the repository or sync your existing fork with `main`. Create a branch for your entry.
+3. Append one row to [JANUARY_CONTRIBUTORS.md](./JANUARY_CONTRIBUTORS.md). Include your name, linked GitHub username, an existing feature and a specific improvement that would help a user.
+4. Write a fresh suggestion in your own words. Leave other entries and the December archive unchanged.
+5. Open a pull request against `opencodeiiita/save_it:main`. Follow the official OpenCode template and include `Issue: #<number>` with the actual January issue number. Avoid auto-closing keywords such as `Fixes` or `Closes` so the issue stays open for everyone.
 
-The application uses typed navigation routes with Kotlin serialization and Compose Navigation.
+For onboarding, write the suggestion and PR description yourself, without AI drafting or rewriting. English and Hinglish are both welcome.
 
-### State Management
+## Contributing code
 
-Screens observe UI state using `StateFlow` and `collectAsStateWithLifecycle()`. ViewModels manage business interactions and combine reactive data streams.
+Read the issue’s assignment rules before starting. For assigned tasks, wait for confirmation from a maintainer. Keep changes focused and explain what you tested in the PR.
 
-### Database and Preferences
+The Android source lives in [`app/src/main/java/com/phi/nance/`](./app/src/main/java/com/phi/nance/).
 
-Room Database manages transaction persistence, while DataStore handles currency, theme and accent color preferences.
+| Area | Responsibility |
+| --- | --- |
+| [UI](./app/src/main/java/com/phi/nance/ui/) | Compose screens, navigation, reusable components and ViewModels |
+| [Domain](./app/src/main/java/com/phi/nance/domain/) | Models, repository interfaces and use cases for financial calculations |
+| [Data](./app/src/main/java/com/phi/nance/data/) | Room persistence, repository implementations and DataStore preferences |
 
-Database schema changes must preserve existing user data through appropriate migrations.
+Koin provides dependencies. ViewModels expose state through Kotlin Flow and StateFlow. Compose screens observe that state with lifecycle-aware collection.
 
-## Continuous Integration (CI)
+- Reuse existing money and date helpers. Keep financial calculations in the domain layer.
+- Include a migration that preserves existing records when changing the Room schema.
+- Add regression tests for bug fixes. For UI changes, include screenshots or a short recording using sample data.
+- Run unit tests and build the debug APK before submitting. Android CI runs both checks on PRs targeting `main` and pushes to `main`.
+- Keep credentials, personal financial data and machine-specific settings out of commits.
 
-Every push to `main` and every pull request targeting `main` automatically runs the **Android CI** GitHub Actions workflow (`.github/workflows/android-ci.yml`):
+## Project priorities
 
-1. Sets up **JDK 17 (Temurin)**, **Android SDK** (`compileSdk 36`), and **Gradle 9.3.1** with automatic dependency/wrapper caching via `gradle/actions/setup-gradle@v4`.
-2. Executes all unit tests using `./gradlew testDebugUnitTest` and uploads HTML test reports (`unit-test-reports`) even on failure for debugging.
-3. Builds the debug APK using `./gradlew assembleDebug` and uploads `app-debug.apk` (`app-debug-apk`) as a downloadable workflow artifact on success.
-4. Fails the check immediately if compilation or any unit test fails.
+The [issue tracker](https://github.com/opencodeiiita/save_it/issues) lists work available to contributors. These are the areas proposed for the next phase.
 
-## Contributing
+- **Accurate totals** — Check date boundaries, mixed income and expenses, and decimal spending caps against the [bug reports](./bug-reports/).
+- **Data portability** — Export selected transactions and support local backup and restore.
+- **Recurring expenses** — Schedule regular payments and prevent duplicate entries.
 
-Contributions are welcome from developers of all experience levels.
+## Contributors
 
-Whether you're new to Android development or experienced with Kotlin and Jetpack Compose, there are opportunities to contribute through documentation, UI/UX, testing, bug fixes and feature development.
+[January contributors · Phase 2](./JANUARY_CONTRIBUTORS.md) · [December contributors · Phase 1](./DECEMBER_CONTRIBUTORS.md)
 
-### Contribution Workflow
-
-1. Fork the repository.
-2. Explore the available GitHub issues.
-3. Read the issue description and acceptance criteria.
-4. Follow the assignment rules for the respective issue.
-5. Create a separate branch for your contribution.
-6. Implement and test your changes.
-7. Submit a pull request using the official PR template.
-8. Address any feedback provided during the review.
-
-### Development Guidelines
-
-- Follow the existing MVVM and Clean Architecture structure.
-- Write clean, readable and maintainable code.
-- Use reusable Compose components wherever possible.
-- Avoid unnecessary dependencies.
-- Test your changes before submitting a pull request.
-- Do not commit API keys, credentials or personal financial information.
-- Keep pull requests focused on the assigned issue.
-
-## OpenCode'26
-
-save_it is a participating project in **OpenCode'26**, organized by GeekHaven, IIIT Allahabad.
-
-Issues will be released throughout the event with different difficulty levels and point allocations.
-
-Participants must follow the official OpenCode contribution, assignment and pull request guidelines. All issue announcements and project-related discussions will take place in the respective Discord channel.
-
-## Acknowledgements
-
-Thanks to GeekHaven, the OpenCode organizing team, and all contributors helping build save_it.
-
-**Happy contributing!**
+Thanks to everyone who tested a build, reported a bug, improved the design or contributed code and documentation during OpenCode’26, organised by GeekHaven, IIIT Allahabad.
